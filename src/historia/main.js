@@ -189,9 +189,10 @@ async function historia(motor, ui, carta, datos) {
   const tapaDorso = new THREE.Mesh(geoTapa, new THREE.MeshStandardMaterial({ color: '#efe2c6', side: THREE.BackSide, roughness: .9 }));
   [tapaFrente, tapaDorso].forEach(m => { m.rotation.x = -Math.PI / 2; portada.add(m); });
   const grosor = new THREE.Mesh(new THREE.BoxGeometry(AN, .08, AL), tapaMat); grosor.geometry.translate(AN / 2, -.045, 0); portada.add(grosor);
-  // la tapa empieza cerrada sobre la mitad izquierda
-  portada.rotation.z = Math.PI; portada.position.x = 0;
-  tapaFrente.position.y = 0; tapaDorso.position.y = 0;
+  // la tapa empieza cerrada sobre la mitad derecha (con el título hacia arriba) y una hoja en blanco tapa la izquierda
+  portada.rotation.z = 0;
+  const hojaBlanca = new THREE.Mesh(new THREE.PlaneGeometry(AN, AL), new THREE.MeshStandardMaterial({ color: '#efe2c6', roughness: .9 }));
+  hojaBlanca.rotation.x = -Math.PI / 2; hojaBlanca.position.set(-AN / 2, Y + .01, 0); libro.add(hojaBlanca);
 
   // ---------- personajes ----------
   const H = personaje(ctx, datos.de, { piel: '#e9bc98', pelo: '#1a1210', ropa: '#5a6478', ropa2: '#ffffff', pantalon: '#3a3a44', lentes: true, ancha: true });
@@ -206,13 +207,14 @@ async function historia(motor, ui, carta, datos) {
   const lejos = () => vertical() ? 30 : 19;
   const vistaMapa = () => new THREE.Vector3(0, lejos(), lejos() * .55);
   cam.position.set(0, 26, 26); ctx.mirar.set(0, 0, 0);
-  await volar(ctx, new THREE.Vector3(-4.3, vertical() ? 22 : 15, vertical() ? 13 : 10), new THREE.Vector3(-4.3, 0, 0), 3, ease.outQuint);
+  await volar(ctx, new THREE.Vector3(4.3, vertical() ? 22 : 15, vertical() ? 13 : 10), new THREE.Vector3(4.3, 0, 0), 3, ease.outQuint);
   ui.pista('📖 Toca el libro para abrirlo');
   await toque();
   ui.pista(null);
   sonar.whoosh();
-  await anim(1.6, k => { portada.rotation.z = Math.PI * (1 - k); }, ease.inOut);
-  libro.remove(portada);
+  await anim(1.6, k => { portada.rotation.z = Math.PI * k; }, ease.inOut);
+  await anim(.5, k => { portada.position.y = Y + .08 - k * .5; hojaBlanca.position.y = Y + .01 - k * .5; });
+  libro.remove(portada); libro.remove(hojaBlanca);
   volar(ctx, vistaMapa(), new THREE.Vector3(0, 0, .5), 2.2);
   sonar.campana();
   await anim(1.4, k => { ciudad.scale.y = Math.max(.001, k); }, ease.outBack);
