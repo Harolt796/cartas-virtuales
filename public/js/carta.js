@@ -9,14 +9,16 @@
 
   const LIMITES = { para: 40, de: 40, t: 40, o: 80, m: 400, ht: 60, hx: 240 };
   // plantilla → cuántos mensajes usa
-  const PLANTILLAS = { universo: 5, flores: 4, rosa: 5, pastel: 3, regalo: 3, globos: 5, linternas: 4, estrellas: 3, libro: 4, botella: 3, arbol: 4, arcade: 3 };
+  const PLANTILLAS = { universo: 5, flores: 4, rosa: 5, pastel: 3, regalo: 3, globos: 5, linternas: 4, estrellas: 3, libro: 4, botella: 3, arbol: 4, arcade: 3, cuento: 5 };
   // música y ocasión por defecto de cada plantilla
-  const MUSICA_DEF = { universo: 'universo', flores: 'flores', rosa: 'cajita', pastel: 'cajita', regalo: 'cajita', globos: 'flores', linternas: 'universo', estrellas: 'universo', libro: 'cajita', botella: 'flores', arbol: 'flores', arcade: 'chip' };
+  // cada plantilla tiene su propia canción (generada por el compositor)
+  const MUSICA_DEF = { universo: 'estelar', flores: 'girasoles', rosa: 'vals', pastel: 'fiesta', regalo: 'sorpresa', globos: 'atardecer', linternas: 'linternas', estrellas: 'noche', libro: 'papel', botella: 'brisa', arbol: 'primavera', arcade: 'arcade', cuento: 'cuento' };
   const OCASION_DEF = { flores: 'amistad', pastel: 'cumple', globos: 'cumple', arcade: 'amistad' };
   // colores que la persona puede elegir para su carta
   const COLORES = ['#ff4d6d', '#ffcc00', '#ff7a00', '#00d1b2', '#3a86ff', '#a78bfa', '#f72585', '#7cff6b'];
   const OCASIONES = ['amor', 'amistad', 'cumple', 'aniversario', 'gracias', 'perdon'];
-  const MUSICAS = ['universo', 'flores', 'cajita', 'chip', 'no'];
+  const MUSICAS = ['estelar', 'girasoles', 'vals', 'fiesta', 'sorpresa', 'atardecer', 'linternas', 'noche', 'papel', 'brisa', 'primavera', 'arcade', 'cuento', 'universo', 'flores', 'no'];
+  const MUSICA_VIEJA = { cajita: null, chip: 'arcade' };
 
   // Colores de cada ocasión (los usan las escenas 3D)
   const TEMAS = {
@@ -206,7 +208,7 @@
       t: txt(d.t, LIMITES.t),
       o: txt(d.o, LIMITES.o),
       m: txt(d.m, LIMITES.m),
-      a: MUSICAS.includes(d.a) ? d.a : MUSICA_DEF[p],
+      a: MUSICAS.includes(d.a) ? d.a : (MUSICA_VIEJA[d.a] || MUSICA_DEF[p]),
       k: /^[0-7]$/.test(String(d.k)) ? String(d.k) : '',
       e: txt(d.e, 8),
       h

@@ -71,3 +71,8 @@ Después de cambiar algo en `src/ver/`, ejecuta `npm run build` y sube también 
 
 ## Agregar una ocasión
 En `public/js/carta.js`: agregar la clave en `OCASIONES`, sus colores en `TEMAS` y los textos en `T.es` y `T.pt`.
+
+## Novedades (v3)
+- 📚 **Cuento Animado** (plantilla 13): libro de cuentos con 5 capítulos; en cada página la escena se levanta en 3D con dos personajes (quien envía y quien recibe).
+- 🎵 **Compositor propio** (`src/musica/compositor.js`): 13 canciones originales generadas en el navegador, una por plantilla, de 1:55 a 3:30 min con intro, estrofas, estribillo, puente y final (cada vuelta varía). El editor usa `public/js/musica.js` para escucharlas.
+- 📱 Textos adaptables a cualquier pantalla (celular, tablet, PC, celular acostado).

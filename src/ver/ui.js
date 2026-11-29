@@ -1,6 +1,7 @@
 // Interfaz encima del 3D: textos, avisos, panel de recuerdos, final, música
 import { esperar } from './util.js';
-import { MusicaGenerada, silenciar, sonar } from './sonido.js';
+import { silenciar, sonar, audio, destinoMusica } from './sonido.js';
+import { ESTILOS, crearCancion } from '../musica/compositor.js';
 
 const PT = {
   'Toca el sello para abrir': 'Toque no selo para abrir',
@@ -200,7 +201,7 @@ export class Musica {
   constructor(src, boton) {
     this.boton = boton;
     this.activa = !!src;
-    this.generada = (src === 'cajita' || src === 'chip') ? new MusicaGenerada(src) : null;
+    this.generada = ESTILOS[src] ? { id: src } : null;
     this.audio = new Audio();
     this.audio.loop = true;
     this.audio.preload = 'auto';
@@ -218,13 +219,16 @@ export class Musica {
     });
     document.addEventListener('visibilitychange', () => {
       if (!this.activa || !this._sonando) return;
-      if (this.generada) { document.hidden ? this.generada.pausar() : this.generada.reanudar(); return; }
+      if (this.generada) { const c = this.generada.cancion; if (c) document.hidden ? c.pausar() : c.reanudar(); return; }
       if (document.hidden) this.audio.pause(); else this.audio.play().catch(() => {});
     });
   }
   iniciar() {
     if (!this.activa) return;
-    if (this.generada) { this.generada.iniciar(); this._sonando = true; return; }
+    if (this.generada) {
+      if (!this.generada.cancion) { const ac = audio(); if (!ac) return; this.generada.cancion = crearCancion(this.generada.id, ac, destinoMusica(), { semilla: this.semilla || 7 }); }
+      this.generada.cancion.iniciar(); this._sonando = true; return;
+    }
     this.audio.volume = 0;
     const p = this.audio.play();
     if (p) p.then(() => {

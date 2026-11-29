@@ -55,71 +55,8 @@ export const sonar = {
   gota() { tono(900, .15, { vol: .2, desliz: .4 }); }
 };
 
-// ---------- músicas generadas ----------
-// caja musical: melodía original en Do mayor, con eco
-const CAJITA = [
-  [72, 1], [76, 1], [79, 1], [84, 2], [83, 1], [79, 1], [76, 2], [74, 1], [77, 1], [81, 1], [86, 2], [84, 1], [81, 1], [77, 2],
-  [76, 1], [79, 1], [84, 1], [88, 2], [86, 1], [84, 1], [79, 2], [77, 1], [76, 1], [74, 1], [72, 3], [0, 1]
-];
-const BAJO = [48, 55, 52, 55, 50, 57, 53, 57, 48, 55, 52, 55, 43, 50, 47, 50];
-// chiptune alegre, también original
-const CHIP = [
-  [76, 1], [79, 1], [84, 1], [79, 1], [81, 1], [84, 1], [88, 2], [86, 1], [84, 1], [81, 1], [79, 1], [76, 2], [0, 1], [74, 1],
-  [76, 1], [77, 1], [79, 1], [81, 1], [79, 1], [77, 1], [76, 2], [72, 1], [74, 1], [76, 2], [0, 2]
-];
-const midi = n => 440 * Math.pow(2, (n - 69) / 12);
-
-export class MusicaGenerada {
-  constructor(tipo) { this.tipo = tipo; this.sonando = false; this.vol = null; this.timer = null; }
-  iniciar() {
-    const c = audio(); if (!c || this.sonando) return;
-    this.sonando = true;
-    this.vol = c.createGain(); this.vol.gain.value = 0; this.vol.connect(maestro);
-    this.vol.gain.linearRampToValueAtTime(this.tipo === 'chip' ? .16 : .3, c.currentTime + 3);
-    // eco suave
-    this.eco = c.createDelay(); this.eco.delayTime.value = this.tipo === 'chip' ? .25 : .38;
-    const fb = c.createGain(); fb.gain.value = .32;
-    this.eco.connect(fb); fb.connect(this.eco); this.eco.connect(this.vol);
-    this.t = c.currentTime + .1; this.i = 0; this.b = 0;
-    const programar = () => {
-      if (!this.sonando) return;
-      while (this.t < c.currentTime + .6) this.siguiente();
-      this.timer = setTimeout(programar, 150);
-    };
-    programar();
-  }
-  siguiente() {
-    const c = ctx, chip = this.tipo === 'chip';
-    const seq = chip ? CHIP : CAJITA, paso = chip ? .16 : .3;
-    const [n, d] = seq[this.i % seq.length];
-    if (n) {
-      const g = c.createGain(), o = c.createOscillator();
-      o.type = chip ? 'square' : 'sine';
-      o.frequency.value = midi(n);
-      g.gain.setValueAtTime(0, this.t);
-      g.gain.linearRampToValueAtTime(chip ? .25 : .5, this.t + .005);
-      g.gain.exponentialRampToValueAtTime(.0001, this.t + (chip ? paso * d * .9 : 1.6));
-      o.connect(g); g.connect(this.vol); g.connect(this.eco);
-      o.start(this.t); o.stop(this.t + 1.7);
-      if (!chip) { // brillo metálico de la caja musical
-        const o2 = c.createOscillator(), g2 = c.createGain();
-        o2.frequency.value = midi(n) * 4.01; g2.gain.setValueAtTime(.08, this.t); g2.gain.exponentialRampToValueAtTime(.0001, this.t + .4);
-        o2.connect(g2); g2.connect(this.vol); o2.start(this.t); o2.stop(this.t + .45);
-      }
-    }
-    // bajo cada 2 pasos
-    if (this.i % 2 === 0) {
-      const nb = BAJO[this.b++ % BAJO.length] - (chip ? 0 : 12);
-      const o = c.createOscillator(), g = c.createGain();
-      o.type = chip ? 'triangle' : 'sine'; o.frequency.value = midi(nb);
-      g.gain.setValueAtTime(chip ? .3 : .22, this.t); g.gain.exponentialRampToValueAtTime(.0001, this.t + paso * 2);
-      o.connect(g); g.connect(this.vol); o.start(this.t); o.stop(this.t + paso * 2 + .05);
-    }
-    this.t += paso * d; this.i++;
-  }
-  pausar() { if (this.vol) this.vol.gain.setTargetAtTime(0, ctx.currentTime, .1); }
-  reanudar() { if (this.vol) this.vol.gain.setTargetAtTime(this.tipo === 'chip' ? .16 : .3, ctx.currentTime, .3); }
-}
+// destino donde se conecta la música (respeta el botón de silencio)
+export function destinoMusica() { audio(); return maestro; }
 
 // detector de soplido por micrófono (para el pastel)
 export async function escucharSoplido(alSoplar, alNivel) {

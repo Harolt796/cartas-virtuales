@@ -77,6 +77,14 @@ export function texturaNebulosa(color, tam = 256) {
 }
 
 // Divide un texto en líneas que entren en "ancho"
+// pone la fuente más grande posible (hasta `tam`) para que el texto entre en `ancho`
+export function ajustarFuente(g, texto, ancho, tam, familia, peso = '') {
+  let t = tam;
+  g.font = `${peso} ${t}px ${familia}`;
+  while (t > 14 && g.measureText(String(texto)).width > ancho) { t -= 4; g.font = `${peso} ${t}px ${familia}`; }
+  return t;
+}
+
 export function partirTexto(g, texto, ancho) {
   const palabras = String(texto).split(/\s+/);
   const lineas = [];

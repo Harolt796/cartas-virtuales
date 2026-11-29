@@ -4,7 +4,7 @@
   "private": true,
   "description": "Cartas virtuales 3D · Akinori796",
   "scripts": {
-    "build": "rm -rf public/ver/partes && esbuild src/ver/main.js --bundle --splitting --minify --format=esm --target=es2020 --outdir=public/ver --entry-names=app --chunk-names=partes/[name]-[hash]",
+    "build": "rm -rf public/ver/partes && esbuild src/ver/main.js --bundle --splitting --minify --format=esm --target=es2020 --outdir=public/ver --entry-names=app --chunk-names=partes/[name]-[hash] && esbuild src/musica/global.js --bundle --minify --format=iife --target=es2020 --outfile=public/js/musica.js",
     "dev": "esbuild src/ver/main.js --bundle --splitting --format=esm --target=es2020 --outdir=public/ver --entry-names=app --chunk-names=partes/[name]-[hash] --watch",
     "serve": "python3 -m http.server 8000 -d public"
   },

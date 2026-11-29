@@ -1,6 +1,6 @@
 // Cinemática de apertura: el sobre llega volando, se rompe el sello y sale la carta
 import * as THREE from 'three';
-import { anim, tween, ease, esperar, rand, texturaBrillo, texturaNebulosa, partirTexto } from './util.js';
+import { anim, tween, ease, esperar, rand, texturaBrillo, texturaNebulosa, partirTexto, ajustarFuente } from './util.js';
 import { crearEstrellas, Fuegos } from './particulas.js';
 import { sonar } from './sonido.js';
 
@@ -85,11 +85,13 @@ export async function abrirSobre(motor, ui, carta) {
   const pc = papel(1024, 700, '#fffaf0', tema.b);
   const g = pc.g;
   g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.fillStyle = tema.a; g.font = `120px ${MANUSCRITA}`;
-  g.fillText(carta.para ? `${ui.T('Para')} ${carta.para}` : ui.T('Una carta para ti'), 512, 260);
+  g.fillStyle = tema.a;
+  const titulo = carta.para ? `${ui.T('Para')} ${carta.para}` : ui.T('Una carta para ti');
+  ajustarFuente(g, titulo, 900, 120, MANUSCRITA);
+  g.fillText(titulo, 512, 260);
   g.font = '64px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
   g.fillText(tema.emoji, 512, 400);
-  if (carta.de) { g.fillStyle = '#6b4f2a'; g.font = `70px ${MANUSCRITA}`; g.fillText(`${ui.T('De')}: ${carta.de}`, 512, 520); }
+  if (carta.de) { g.fillStyle = '#6b4f2a'; const de = `${ui.T('De')}: ${carta.de}`; ajustarFuente(g, de, 880, 70, MANUSCRITA); g.fillText(de, 512, 520); }
   const carta3d = new THREE.Mesh(new THREE.PlaneGeometry(W * .9, H * .9), new THREE.MeshStandardMaterial({ map: tex(pc.c), roughness: .85, side: THREE.DoubleSide }));
   carta3d.position.z = 0.02;
   sobre.add(carta3d);

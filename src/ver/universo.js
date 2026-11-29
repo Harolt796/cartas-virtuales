@@ -365,7 +365,7 @@ export async function universo(motor, ui, carta, opciones) {
     g.fillText(`${i + 1} / 5`, Wc / 2, Hc * .6);
     g.fillStyle = '#fff'; g.font = 'italic 700 52px Georgia, serif';
     partirTexto(g, recuerdo.t, Wc - 150).slice(0, 3).forEach((l, k) => g.fillText(l, Wc / 2, Hc * .7 + k * 62));
-    if (carta.para) { g.fillStyle = 'rgba(255,255,255,.7)'; g.font = '30px Georgia, serif'; g.fillText(`${ui.T('Para')} ${carta.para} 💛`, Wc / 2, Hc - 90); }
+    if (carta.para) { g.fillStyle = 'rgba(255,255,255,.7)'; g.font = '30px Georgia, serif'; let tf = 30; while (tf > 14 && g.measureText(`${ui.T('Para')} ${carta.para} 💛`).width > Wc - 80) { tf -= 2; g.font = `${tf}px Georgia, serif`; } g.fillText(`${ui.T('Para')} ${carta.para} 💛`, Wc / 2, Hc - 90); }
     const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
     const grupo = new THREE.Group();
     const marco = new THREE.Mesh(new THREE.BoxGeometry(4.25, 5.65, .08), new THREE.MeshStandardMaterial({ color: tema.b, metalness: .9, roughness: .25, emissive: tema.b, emissiveIntensity: .15 }));

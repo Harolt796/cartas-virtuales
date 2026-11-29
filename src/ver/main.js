@@ -14,6 +14,7 @@ const PLANTILLAS = {
   linternas: () => import('./plantillas/linternas.js').then(m => m.default),
   estrellas: () => import('./plantillas/estrellas.js').then(m => m.default),
   libro: () => import('./plantillas/libro.js').then(m => m.default),
+  cuento: () => import('./plantillas/cuento.js').then(m => m.default),
   botella: () => import('./plantillas/botella.js').then(m => m.default),
   arbol: () => import('./plantillas/arbol.js').then(m => m.default),
   arcade: () => import('./plantillas/arcade.js').then(m => m.default)
@@ -48,8 +49,10 @@ async function iniciar() {
   const vistaPrevia = new URLSearchParams(location.search).has('vista');
   const boton = document.getElementById('btn-musica');
   boton.setAttribute('aria-label', ui.T('Música'));
-  const fuente = carta.a === 'cajita' || carta.a === 'chip' ? carta.a : `../assets/musica-${carta.a}.mp3`;
+  const fuente = (carta.a === 'universo' || carta.a === 'flores') ? `../assets/musica-${carta.a}.mp3` : carta.a;
   const musica = new Musica(carta.a !== 'no' && !vistaPrevia ? fuente : '', boton);
+  // la semilla depende de los nombres: cada carta tiene su propia versión de la canción
+  musica.semilla = Array.from((carta.para || '') + (carta.de || '')).reduce((a, ch) => (a * 31 + ch.codePointAt(0)) >>> 0, 7);
 
   if (esEjemplo && !vistaPrevia) {
     const a = document.createElement('a');

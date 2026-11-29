@@ -28,6 +28,8 @@
       n: { es: 'Linternas Flotantes', pt: 'Lanternas Flutuantes' }, d: { es: 'Suelta linternas sobre un lago de noche. Al final, cientos de linternas escriben su nombre.', pt: 'Solte lanternas sobre um lago à noite. No final, centenas de lanternas escrevem o nome.' }, t: { es: ['🏮 Soltar'], pt: ['🏮 Soltar'] }, nuevo: true },
     { id: 'estrellas', e: '✨', oc: ['amor', 'amistad', 'aniversario'], fondo: 'radial-gradient(circle at 30% 30%,#1b2a6b,#05061a 70%)', capas: [['⭐', 'flotar c'], ['✨', 'flotar a'], ['🌠', 'caer b']],
       n: { es: 'Constelaciones', pt: 'Constelações' }, d: { es: 'Dibuja con el dedo uniendo estrellas para formar constelaciones con sus iniciales.', pt: 'Desenhe com o dedo ligando estrelas para formar constelações com as iniciais.' }, t: { es: ['✍️ Dibujar'], pt: ['✍️ Desenhar'] }, nuevo: true },
+    { id: 'cuento', e: '📚', grande: true, oc: ['amor', 'amistad', 'aniversario', 'cumple'], fondo: 'linear-gradient(160deg,#2d5c8f,#3a1747)', capas: [['📚', 'latir c'], ['🧸', 'flotar a'], ['⛵', 'subir b']],
+      n: { es: 'Cuento Animado', pt: 'Conto Animado' }, d: { es: 'Un libro de cuentos mágico: en cada página la escena se levanta en 3D y ustedes dos son los protagonistas. Saluda, navega, pide deseos y enciende su hogar.', pt: 'Um livro de contos mágico: em cada página a cena se levanta em 3D e vocês dois são os protagonistas. Cumprimente, navegue, faça pedidos e acenda o lar.' }, t: { es: ['📄 Pasar páginas', '👆 Tocar'], pt: ['📄 Virar páginas', '👆 Tocar'] }, nuevo: true },
     { id: 'libro', e: '📖', oc: ['amor', 'aniversario', 'gracias'], fondo: 'linear-gradient(160deg,#3b2414,#140b06)', capas: [['📖', 'latir c'], ['🏰', 'flotar a'], ['✨', 'subir b']],
       n: { es: 'Libro Pop-up', pt: 'Livro Pop-up' }, d: { es: 'Un libro 3D: pasa las páginas y las figuras de papel se levantan con cada recuerdo.', pt: 'Um livro 3D: vire as páginas e as figuras de papel se levantam com cada lembrança.' }, t: { es: ['📄 Pasar páginas'], pt: ['📄 Virar páginas'] }, nuevo: true },
     { id: 'botella', e: '🍾', oc: ['amor', 'perdon', 'amistad'], fondo: 'linear-gradient(180deg,#ffb36b 0%,#ff6f91 40%,#1e5a8a 62%,#0c2f4e)', capas: [['🍾', 'flotar c'], ['🌊', 'flotar a'], ['☀️', 'b']],
@@ -38,13 +40,19 @@
       n: { es: 'Arcade Retro', pt: 'Arcade Retrô' }, d: { es: 'Un mini juego pixel art: junta corazones, pasa 3 niveles y gana para ver el mensaje.', pt: 'Um mini jogo em pixel art: junte corações, passe 3 fases e ganhe para ver a mensagem.' }, t: { es: ['🎮 Jugar'], pt: ['🎮 Jogar'] }, nuevo: true }
   ];
   const EMOJIS = ['💌', '❤️', '🌹', '🌻', '🎂', '🎁', '✨', '🦋', '🌙', '🐻', '🎉', '💍', '🕊️', '🍀', '🎮', '🌸'];
-  const MUSICAS = [
-    { id: 'cajita', e: '🎶', es: 'Caja musical', pt: 'Caixinha de música', d: { es: 'Melodía suave, creada para Cartas Virtuales', pt: 'Melodia suave, criada para Cartas Virtuais' } },
-    { id: 'universo', e: '🌌', es: 'Universo', pt: 'Universo', src: 'assets/musica-universo.mp3' },
-    { id: 'flores', e: '🌻', es: 'Flores', pt: 'Flores', src: 'assets/musica-flores.mp3' },
-    { id: 'chip', e: '👾', es: 'Retro 8-bit', pt: 'Retrô 8-bit', d: { es: 'Música de videojuego, creada para Cartas Virtuales', pt: 'Música de videogame, criada para Cartas Virtuais' } },
-    { id: 'no', e: '🔇', es: 'Sin música', pt: 'Sem música' }
-  ];
+  // canciones originales (generadas en el navegador por js/musica.js) + las 2 canciones en mp3
+  const DUR = { estelar: '3:02', girasoles: '2:20', vals: '1:55', fiesta: '1:54', sorpresa: '2:09', atardecer: '2:44', linternas: '3:12', noche: '3:30', papel: '2:29', brisa: '1:55', primavera: '2:14', arcade: '2:05', cuento: '2:00' };
+  const MUSICAS = Object.keys(DUR).map(id => ({ id, gen: true }))
+    .concat([
+      { id: 'universo', e: '🎧', es: 'Universo (canción)', pt: 'Universo (canção)', src: 'assets/musica-universo.mp3' },
+      { id: 'flores', e: '🎧', es: 'Flores (canción)', pt: 'Flores (canção)', src: 'assets/musica-flores.mp3' },
+      { id: 'no', e: '🔇', es: 'Sin música', pt: 'Sem música' }
+    ]);
+  function infoMusica(m) {
+    if (!m.gen) return m;
+    const st = window.MusicaCartas && window.MusicaCartas.ESTILOS[m.id];
+    return Object.assign({}, m, { e: st ? st.e : '🎵', es: st ? st.es : m.id, pt: st ? st.pt : m.id, d: { es: 'Original · ' + DUR[m.id] + ' min', pt: 'Original · ' + DUR[m.id] + ' min' } });
+  }
 
   const I18N = {
     es: {
@@ -302,11 +310,13 @@
       ce.appendChild(b);
     });
     const cm = $('#musicas'); cm.textContent = '';
-    MUSICAS.forEach(m => {
-      const lbl = el('label', 'musica' + (musica() === m.id ? ' activo' : ''));
+    const propia = Carta.MUSICA_DEF[estado.p];
+    const lista = MUSICAS.map(infoMusica).sort((x, y) => (y.id === propia) - (x.id === propia));
+    lista.forEach(m => {
+      const lbl = el('label', 'musica' + (musica() === m.id ? ' activo' : '') + (m.id === propia ? ' propia' : ''));
       const inp = el('input'); inp.type = 'radio'; inp.name = 'a'; inp.value = m.id; inp.checked = musica() === m.id;
       const txt = el('span', 'm-txt'); txt.appendChild(el('b', null, m[UI]));
-      if (m.d) txt.appendChild(el('small', null, m.d[UI]));
+      if (m.d) txt.appendChild(el('small', null, (m.id === propia ? (UI === 'pt' ? '★ Deste modelo · ' : '★ De esta plantilla · ') : '') + m.d[UI]));
       lbl.append(inp, el('span', 'm-ico', m.e), txt);
       if (m.id !== 'no') {
         const play = el('button', 'm-play', '▶'); play.type = 'button'; play.setAttribute('aria-label', '▶ ' + m[UI]);
@@ -330,19 +340,9 @@
     pararPrueba();
     botonPrueba = btn; btn.textContent = '⏸';
     if (m.src) { prueba = new Audio(m.src); prueba.volume = .6; prueba.play().catch(() => {}); return; }
-    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
-    const chip = m.id === 'chip';
-    const notas = chip ? [76, 79, 84, 79, 81, 84, 88, 86, 84, 81, 79, 76] : [72, 76, 79, 84, 83, 79, 76, 74, 77, 81, 86, 84];
-    const paso = chip ? .16 : .3, n0 = actx.currentTime + .05, osc = [];
-    notas.forEach((n, i) => {
-      const o = actx.createOscillator(), g = actx.createGain();
-      o.type = chip ? 'square' : 'sine'; o.frequency.value = 440 * Math.pow(2, (n - 69) / 12);
-      g.gain.setValueAtTime(0, n0 + i * paso); g.gain.linearRampToValueAtTime(chip ? .06 : .15, n0 + i * paso + .01);
-      g.gain.exponentialRampToValueAtTime(.0001, n0 + i * paso + (chip ? paso : 1.2));
-      o.connect(g); g.connect(actx.destination); o.start(n0 + i * paso); o.stop(n0 + i * paso + 1.3); osc.push(o);
-    });
-    prueba = { stop: () => osc.forEach(o => { try { o.stop(); } catch (e) { /* nada */ } }) };
-    setTimeout(() => { if (botonPrueba === btn) pararPrueba(); }, notas.length * paso * 1000 + 1200);
+    if (!window.MusicaCartas) return;
+    window.MusicaCartas.probar(m.id);
+    prueba = { stop: () => window.MusicaCartas.parar() };
   }
 
   // ---------- pasos ----------

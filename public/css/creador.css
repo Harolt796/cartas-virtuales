@@ -207,7 +207,8 @@ input:focus, textarea:focus, select:focus { outline: none; border-color: var(--o
 .emoji { width: 46px; height: 46px; border-radius: 14px; border: 2px solid var(--borde); background: rgba(8, 4, 20, .5); font-size: 1.4rem; cursor: pointer; transition: .2s; }
 .emoji:hover { transform: translateY(-2px) scale(1.05); }
 .emoji.activo { border-color: var(--oro); box-shadow: 0 0 16px rgba(255, 211, 107, .4); }
-.musicas { display: grid; gap: 10px; }
+.musicas { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); max-height: 440px; overflow-y: auto; padding-right: 4px; }
+.musica.propia { border-color: rgba(255, 204, 0, .55); grid-column: 1 / -1; }
 .musica { display: flex; align-items: center; gap: 14px; padding: 12px 14px; border-radius: 16px; cursor: pointer; background: rgba(8, 4, 20, .5); border: 2px solid var(--borde); transition: .25s; }
 .musica input { position: absolute; opacity: 0; }
 .musica.activo, .musica:has(input:checked) { border-color: var(--oro); box-shadow: 0 0 22px rgba(255, 211, 107, .22); }

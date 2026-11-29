@@ -1,6 +1,6 @@
 // 🍾 Botella en el Mar: llega con las olas, la destapas, desenrollas el pergamino y su nombre aparece en la arena
 import { THREE, anim, ease, esperar, rand, sonar, base, finalNombre, volar, cielo } from '../kit.js';
-import { partirTexto } from '../util.js';
+import { partirTexto, ajustarFuente } from '../util.js';
 
 const PT = l => l === 'pt';
 
@@ -129,13 +129,13 @@ export default async function botella(motor, ui, carta, opciones) {
     gr.addColorStop(0, '#f8ebcc'); gr.addColorStop(1, '#d9b98a'); g.fillStyle = gr; g.fillRect(0, 0, c.width, c.height);
     for (let i = 0; i < 3000; i++) { g.fillStyle = `rgba(120,80,30,${rand(.02, .07)})`; g.fillRect(rand(0, c.width), rand(0, c.height), 2, 2); }
     g.textAlign = 'center'; g.fillStyle = '#6b3f1d';
-    g.font = '64px "Great Vibes", Georgia, serif';
-    g.fillText(carta.para ? `Para ${carta.para},` : (PT(carta.l) ? 'Para você,' : 'Para ti,'), c.width / 2, 110);
+    const sal = carta.para ? `Para ${carta.para},` : (PT(carta.l) ? 'Para você,' : 'Para ti,');
+    ajustarFuente(g, sal, c.width - 120, 64, '"Great Vibes", Georgia, serif');
+    g.fillText(sal, c.width / 2, 110);
     g.font = '30px Georgia, serif';
     let y = 190;
     carta.h.forEach(h => { partirTexto(g, '✦ ' + h.t, c.width - 140).slice(0, 2).forEach(l => { g.fillText(l, c.width / 2, y); y += 40; }); y += 18; });
-    g.font = '56px "Great Vibes", Georgia, serif';
-    if (carta.de) g.fillText('— ' + carta.de, c.width / 2, c.height - 70);
+    if (carta.de) { ajustarFuente(g, '— ' + carta.de, c.width - 120, 56, '"Great Vibes", Georgia, serif'); g.fillText('— ' + carta.de, c.width / 2, c.height - 70); }
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
   })();
   const hojaMesh = new THREE.Mesh(new THREE.PlaneGeometry(anchoP, altoP), new THREE.MeshStandardMaterial({ map: hojaTex, roughness: .9, side: THREE.DoubleSide }));
@@ -179,7 +179,7 @@ export default async function botella(motor, ui, carta, opciones) {
   const arenaNombre = (() => {
     const c = document.createElement('canvas'); c.width = 1024; c.height = 384;
     const g = c.getContext('2d');
-    g.font = '200px "Great Vibes", Georgia, serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.textAlign = 'center'; g.textBaseline = 'middle'; ajustarFuente(g, carta.para || carta.t, 760, 200, '"Great Vibes", Georgia, serif');
     g.fillStyle = 'rgba(120,80,40,.55)'; g.fillText(carta.para || carta.t, 512, 200);
     g.fillStyle = 'rgba(255,240,215,.35)'; g.fillText(carta.para || carta.t, 506, 194);
     g.font = '120px sans-serif'; g.fillText(tema.emoji, 900, 300);
