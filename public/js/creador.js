@@ -273,7 +273,7 @@
     g.fillStyle = '#fff'; g.font = '500 44px Poppins, sans-serif';
     g.fillText(t('hist.2'), W / 2, 1690);
     g.fillStyle = 'rgba(255,255,255,.6)'; g.font = '36px Poppins, sans-serif';
-    g.fillText(location.host || 'cartas.akinori796.com.br', W / 2, 1800);
+    g.fillText((location.host + location.pathname.replace(/\/[^/]*$/, '')) || 'akinori796.com.br/cartas', W / 2, 1800);
     $('#btn-historia').href = c.toDataURL('image/png');
   }
   function roundRect(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }

@@ -52,7 +52,7 @@ Después de cambiar algo en `src/ver/`, ejecuta `npm run build` y sube también 
 - **Framework preset:** None
 - **Build command:** (vacío, `app.js` ya va compilado en el repo)
 - **Build output directory:** `public`
-- Dominio sugerido: `cartas.akinori796.com.br`
+- Dominio sugerido: `akinori796.com.br/cartas/`
 
 ## Agregar una ocasión
 En `public/js/carta.js`: agregar la clave en `OCASIONES`, sus colores en `TEMAS` y los textos en `T.es` y `T.pt`.
