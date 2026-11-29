@@ -1,5 +1,6 @@
 // 🌸 Árbol de Recuerdos: riégalo para que crezca, toca sus frutos y al final florece como un cerezo
 import { THREE, anim, ease, esperar, rand, sonar, base, tocarTodos, finalNombre, volar, cielo, spriteEmoji } from '../kit.js';
+import { pasto, mariposas, bandada } from '../decor.js';
 
 const PT = l => l === 'pt';
 
@@ -16,8 +17,18 @@ export default async function arbol(motor, ui, carta, opciones) {
   const colinaGeo = new THREE.SphereGeometry(30, 64, 32, 0, Math.PI * 2, 0, Math.PI / 5);
   const colina = new THREE.Mesh(colinaGeo, new THREE.MeshStandardMaterial({ color: '#5f9a4a', roughness: 1 }));
   colina.position.y = -30.6; escena.add(colina);
-  const lejanas = new THREE.Mesh(new THREE.SphereGeometry(90, 48, 24, 0, Math.PI * 2, 0, Math.PI / 6), new THREE.MeshStandardMaterial({ color: '#7a6aa0', roughness: 1 }));
-  lejanas.position.set(0, -88, -90); escena.add(lejanas);
+  // pasto que se mece, mariposas y pájaros
+  pasto(ctx, { cantidad: 2600, radio: 14, centro: new THREE.Vector3(0, -30.6, 0), alturaEn: (x, z) => Math.sqrt(Math.max(0, 900 - x * x - z * z)), color: '#6cc24f' });
+  mariposas(ctx, 6, { centro: new THREE.Vector3(0, 0, 2), radio: 5 });
+  bandada(ctx, 5, { centro: new THREE.Vector3(0, 16, -40), radio: 20, color: '#5a3a5a', tam: .7 });
+  // cordillera lejana: varias montañas suaves en capas (más claras cuanto más lejos)
+  [[-90, '#8a78b0', 1], [-120, '#a898c8', .8]].forEach(([z, col, k]) => {
+    for (let i = 0; i < 9; i++) {
+      const h = rand(10, 22) * k, r = rand(16, 30);
+      const m = new THREE.Mesh(new THREE.ConeGeometry(r, h, 7, 3), new THREE.MeshStandardMaterial({ color: col, roughness: 1, flatShading: true }));
+      m.position.set(-110 + i * 27 + rand(-8, 8), -4 + h / 2 - 3, z + rand(-10, 10)); m.rotation.y = rand(0, 3); escena.add(m);
+    }
+  });
   // florecitas en el pasto
   const nF = 260, flor = new THREE.InstancedMesh(new THREE.SphereGeometry(.07, 6, 4), new THREE.MeshBasicMaterial(), nF);
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), s = new THREE.Vector3(1, 1, 1), c = new THREE.Color();

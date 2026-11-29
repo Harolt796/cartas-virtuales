@@ -1,5 +1,6 @@
 // 🍾 Botella en el Mar: llega con las olas, la destapas, desenrollas el pergamino y su nombre aparece en la arena
 import { THREE, anim, ease, esperar, rand, sonar, base, finalNombre, volar, cielo } from '../kit.js';
+import { palmera, concha, estrellaMar, bandada } from '../decor.js';
 import { partirTexto, ajustarFuente } from '../util.js';
 
 const PT = l => l === 'pt';
@@ -40,6 +41,11 @@ export default async function botella(motor, ui, carta, opciones) {
   })();
   const arena = new THREE.Mesh(new THREE.PlaneGeometry(400, 60), new THREE.MeshStandardMaterial({ map: arenaTex, roughness: 1 }));
   arena.rotation.x = -Math.PI / 2 + .05; arena.position.set(0, -1.1, 18); escena.add(arena);
+  // palmeras, conchas, estrellas de mar y gaviotas
+  const yArena = z => -1.1 + .05 * (18 - z);
+  [[-7.5, 9, .3, 7], [-11, 4, .2, 6], [8.5, 8, -.3, 7.5], [12, 2, -.2, 5.5]].forEach(([x, z, inc, al]) => { const p = palmera(al, inc); p.position.set(x, yArena(z), z); p.rotation.y = rand(0, 6.28); escena.add(p); const s = ctx.sombra(3, .35); s.position.set(x + 1, yArena(z) + .03, z); escena.add(s); });
+  for (let i = 0; i < 14; i++) { const x = rand(-9, 9), z = rand(3, 14); const o = i % 3 ? concha(['#ffd9c2', '#ffe9d6', '#f2b8a0'][i % 3]) : estrellaMar(['#ff7a4a', '#ff9e5a'][i % 2]); o.position.set(x, yArena(z) + .04, z); o.rotation.y = rand(0, 6.28); o.scale.setScalar(rand(.7, 1.2)); escena.add(o); }
+  bandada(ctx, 7, { centro: new THREE.Vector3(0, 14, -45), radio: 22, color: '#3a2a3a', tam: .9 });
   // orilla con espuma que va y viene
   const orillaMat = new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .55 });
   const orilla = new THREE.Mesh(new THREE.PlaneGeometry(400, 3), orillaMat);

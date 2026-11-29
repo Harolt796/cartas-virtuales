@@ -18,10 +18,10 @@ const CAPITULOS = [
 
 export default async function cuento(motor, ui, carta, opciones) {
   const tema = carta.tema, pt = PT(carta.l), prueba = opciones.prueba;
-  const ctx = base(motor, { fondo: CAPITULOS[0].fondo, estrellas: 0, brillo: [.25, .45, .85], fov: 45 });
+  const ctx = base(motor, { fondo: CAPITULOS[0].fondo, estrellas: 0, brillo: [.25, .45, .85], fov: 45, reflejos: .06 });
   const { escena, cam } = ctx;
-  const hemi = new THREE.HemisphereLight(CAPITULOS[0].cielo, CAPITULOS[0].suelo, 1.1); escena.add(hemi);
-  const sol = new THREE.DirectionalLight('#fff1dc', 1.6); sol.position.set(-4, 9, 6); escena.add(sol);
+  const hemi = new THREE.HemisphereLight(CAPITULOS[0].cielo, CAPITULOS[0].suelo, .8); escena.add(hemi);
+  const sol = new THREE.DirectionalLight('#fff1dc', 1.1); sol.position.set(-4, 9, 6); escena.add(sol);
   const relleno = new THREE.PointLight(tema.a, 6, 16, 1.5); relleno.position.set(4, 4, 4); escena.add(relleno);
 
   // cambia el ambiente con suavidad
@@ -30,7 +30,7 @@ export default async function cuento(motor, ui, carta, opciones) {
     const f0 = escena.background.clone(), c0 = hemi.color.clone(), s0 = hemi.groundColor.clone();
     const f1 = new THREE.Color(c.fondo), c1 = new THREE.Color(c.cielo), s1 = new THREE.Color(c.suelo);
     const noche = i === 2;
-    const i0 = sol.intensity, i1 = noche ? .5 : 1.6;
+    const i0 = sol.intensity, i1 = noche ? .4 : 1.1;
     return anim(dur, k => { escena.background.lerpColors(f0, f1, k); hemi.color.lerpColors(c0, c1, k); hemi.groundColor.lerpColors(s0, s1, k); sol.intensity = i0 + (i1 - i0) * k; });
   }
 
@@ -45,7 +45,7 @@ export default async function cuento(motor, ui, carta, opciones) {
   ctx.agregar((dt) => { for (let i = 0; i < nB; i++) { pB[i * 3 + 1] += vB[i] * dt; if (pB[i * 3 + 1] > 7) pB[i * 3 + 1] = 0; } gB.attributes.position.needsUpdate = true; });
 
   // ---------- páginas ilustradas ----------
-  function hoja(dibujar, tono = '#fbf3e0') {
+  function hoja(dibujar, tono = '#efe3c8') {
     const c = document.createElement('canvas'); c.width = 512; c.height = 662;
     const g = c.getContext('2d');
     g.fillStyle = tono; g.fillRect(0, 0, 512, 662);

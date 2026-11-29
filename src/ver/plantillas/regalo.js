@@ -1,5 +1,6 @@
 // 🎁 Caja de Regalo: jala el lazo hacia arriba, la caja se abre y salen sorpresas con mensajes
 import { THREE, anim, ease, esperar, rand, sonar, base, tocarTodos, finalNombre, volar, confeti, spriteEmoji } from '../kit.js';
+import { confetiSuelo } from '../decor.js';
 
 const PT = l => l === 'pt';
 
@@ -17,6 +18,9 @@ export default async function regalo(motor, ui, carta, opciones) {
   // piso brillante
   const piso = new THREE.Mesh(new THREE.CircleGeometry(9, 64), new THREE.MeshStandardMaterial({ color: '#141a3a', roughness: .3, metalness: .4 }));
   piso.rotation.x = -Math.PI / 2; piso.position.y = -1.6; escena.add(piso);
+  confetiSuelo(ctx, { cantidad: 360, radio: 8.5, centro: new THREE.Vector3(0, -1.6, 0), colores: [tema.a, tema.b, '#ffd36b', '#7ce0ff', '#ffffff'] });
+  // aro de luces sobre el piso
+  for (let i = 0; i < 40; i++) { const a = i / 40 * Math.PI * 2; const b = new THREE.Mesh(new THREE.SphereGeometry(.08, 8, 6), new THREE.MeshBasicMaterial({ color: i % 2 ? '#ffd36b' : tema.a })); b.position.set(Math.cos(a) * 8.6, -1.5, Math.sin(a) * 8.6); escena.add(b); }
   const brilloPiso = ctx.halo(tema.a, 10, .25); brilloPiso.position.set(0, -1.5, 0); escena.add(brilloPiso);
 
   // copos / brillitos que caen

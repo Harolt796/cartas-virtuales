@@ -1,14 +1,18 @@
 // Base común para todas las plantillas: escena, cámara con parallax, toques, final con partículas
 import * as THREE from 'three';
-import { anim, ease, esperar, rand, texturaBrillo, texturaNebulosa, puntosCorazon, puntosTexto, puntosEsfera, FORMAS } from './util.js';
+import { anim, ease, esperar, rand, texturaBrillo, texturaNebulosa, puntosCorazon, puntosTexto, puntosEsfera, FORMAS, texturaSombra } from './util.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { NubeParticulas, Fuegos, crearEstrellas } from './particulas.js';
 import { sonar } from './sonido.js';
 
 export { THREE, anim, ease, esperar, rand, sonar };
 
+let _sombra = null;
+const SOMBRA = () => _sombra || (_sombra = texturaSombra());
+
 export function base(motor, {
   fondo = '#07040f', niebla = null, brillo = [.45, .45, .62], fov = 50, estrellas = 2000, radioEstrellas = 320,
-  nebulosas = [], exposicion = .95
+  nebulosas = [], exposicion = .95, reflejos = .12, polvo = '#ffe9c4'
 } = {}) {
   const escena = new THREE.Scene();
   escena.background = new THREE.Color(fondo);
@@ -17,6 +21,11 @@ export function base(motor, {
   motor.usarEscena(escena, cam);
   motor.brillo(...brillo);
   motor.renderer.toneMappingExposure = exposicion;
+  // reflejos suaves en todos los materiales (metal, vidrio, cerámica, pétalos)
+  if (reflejos) {
+    if (!motor._ambiente) { const pm = new THREE.PMREMGenerator(motor.renderer); motor._ambiente = pm.fromScene(new RoomEnvironment(), .04).texture; pm.dispose(); }
+    escena.environment = motor._ambiente; escena.environmentIntensity = reflejos;
+  }
 
   const ctx = {
     escena, cam, motor,
@@ -51,6 +60,26 @@ export function base(motor, {
     s.position.set(x, y, z); s.scale.setScalar(tam || 200);
     escena.add(s);
   });
+
+  // polvo de luz que flota delante de la cámara (profundidad y vida)
+  if (polvo) {
+    const nP = Math.round(90 * Math.max(.5, motor.q.mult)), pP = new Float32Array(nP * 3), vP = [];
+    for (let i = 0; i < nP; i++) { pP.set([rand(-14, 14), rand(-8, 12), rand(-10, 8)], i * 3); vP.push([rand(-.15, .15), rand(.05, .3), rand(0, 6)]); }
+    const gP = new THREE.BufferGeometry(); gP.setAttribute('position', new THREE.BufferAttribute(pP, 3));
+    const mP = new THREE.PointsMaterial({ size: .16, map: TEX(), color: polvo, transparent: true, opacity: .45, depthWrite: false, blending: THREE.AdditiveBlending, fog: false });
+    const ptsP = new THREE.Points(gP, mP); ptsP.frustumCulled = false; escena.add(ptsP);
+    ctx.polvo = ptsP;
+    ctx.agregar((dt, t) => {
+      for (let i = 0; i < nP; i++) { const k = i * 3, v = vP[i]; pP[k] += (v[0] + Math.sin(t * .5 + v[2]) * .1) * dt; pP[k + 1] += v[1] * dt; if (pP[k + 1] > 12) pP[k + 1] = -8; }
+      gP.attributes.position.needsUpdate = true;
+      mP.opacity = .3 + Math.sin(t * .7) * .12;
+    });
+  }
+  // sombra suave bajo un objeto
+  ctx.sombra = (radio, opacidad = .55) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(radio * 2, radio * 2), new THREE.MeshBasicMaterial({ map: SOMBRA(), transparent: true, opacity: opacidad, depthWrite: false }));
+    m.rotation.x = -Math.PI / 2; m.renderOrder = -1; return m;
+  };
 
   // parallax con mouse o inclinación del celular
   const obj = { x: 0, y: 0 }, act = { x: 0, y: 0 };

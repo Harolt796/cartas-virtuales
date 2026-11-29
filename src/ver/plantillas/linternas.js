@@ -56,7 +56,18 @@ export default async function linternas(motor, ui, carta, opciones) {
   })();
   const geoLin = new THREE.CylinderGeometry(.42, .3, .9, 16, 1, true);
   const matLin = new THREE.MeshBasicMaterial({ map: texLin, side: THREE.DoubleSide, transparent: true, opacity: .95, fog: false });
-  const matApagada = new THREE.MeshStandardMaterial({ color: '#e9d8c0', side: THREE.DoubleSide, roughness: .9 });
+  // papel de arroz pintado a mano (linterna apagada)
+  const texPapel = (() => {
+    const cv = document.createElement('canvas'); cv.width = 256; cv.height = 128;
+    const g = cv.getContext('2d');
+    g.fillStyle = '#efe0c6'; g.fillRect(0, 0, 256, 128);
+    for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(150,110,60,${Math.random() * .08})`; g.fillRect(Math.random() * 256, Math.random() * 128, 2, 1); }
+    g.strokeStyle = 'rgba(120,70,30,.35)'; g.lineWidth = 2; for (let x = 0; x < 256; x += 21) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 128); g.stroke(); }
+    g.fillStyle = '#c9302c'; g.fillRect(0, 8, 256, 6); g.fillRect(0, 114, 256, 6);
+    [64, 192].forEach(x => { g.beginPath(); g.arc(x, 64, 24, 0, Math.PI * 2); g.fillStyle = 'rgba(201,48,44,.85)'; g.fill(); g.strokeStyle = '#e8b04a'; g.lineWidth = 3; g.stroke(); g.fillStyle = '#ffe6a8'; g.font = 'bold 26px serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('♥', x, 66); });
+    const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t;
+  })();
+  const matApagada = new THREE.MeshStandardMaterial({ map: texPapel, side: THREE.DoubleSide, roughness: .9 });
   const tb = texturaBrillo();
 
   // linternas de fondo (instanciadas) + su reflejo

@@ -1,5 +1,6 @@
 // 🎂 Pastel de Cumpleaños: enciende las velas, sopla (micrófono o mantener) y revienta los globos con deseos
 import { THREE, anim, ease, esperar, rand, sonar, base, tocarTodos, finalNombre, volar, confeti, spriteEmoji } from '../kit.js';
+import { confetiSuelo } from '../decor.js';
 import { escucharSoplido } from '../sonido.js';
 import { texturaBrillo } from '../util.js';
 
@@ -8,13 +9,13 @@ const PT = l => l === 'pt';
 export default async function pastel(motor, ui, carta, opciones) {
   const tema = carta.tema;
   const ctx = base(motor, {
-    fondo: '#140a1c', estrellas: 0, brillo: [.4, .5, .62],
+    fondo: '#140a1c', estrellas: 0, brillo: [.26, .45, .85],
     niebla: new THREE.Fog('#140a1c', 18, 50)
   });
   const { escena, cam } = ctx;
   const amb = new THREE.HemisphereLight('#ffe3c4', '#2a1430', .65);
   escena.add(amb);
-  const foco = new THREE.SpotLight('#fff0dd', 70, 30, .55, .5, 1.3);
+  const foco = new THREE.SpotLight('#fff0dd', 42, 30, .55, .5, 1.3);
   foco.position.set(-3, 11, 6); escena.add(foco); escena.add(foco.target);
 
   // ---------- luces de fiesta borrosas (bokeh) ----------
@@ -39,8 +40,20 @@ export default async function pastel(motor, ui, carta, opciones) {
   // ---------- mesa y pastel ----------
   const mesa = new THREE.Mesh(new THREE.CylinderGeometry(7, 7, .3, 64), new THREE.MeshStandardMaterial({ color: '#3a1f2e', roughness: .6 }));
   mesa.position.y = -2.35; escena.add(mesa);
+  mesa.material.map = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); g.fillStyle = '#3a1f2e'; g.fillRect(0, 0, 256, 256); g.fillStyle = 'rgba(255,158,196,.12)'; for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) if ((i + j) % 2) g.fillRect(i * 32, j * 32, 32, 32); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(3, 3); return t; })();
+  mesa.material.color.set('#ffffff'); mesa.material.needsUpdate = true;
+  confetiSuelo(ctx, { cantidad: 260, radio: 6.6, centro: new THREE.Vector3(0, -2.19, 0), colores: [tema.a, tema.b, '#ffd36b', '#7ce0ff', '#ffffff'] });
+  // regalitos alrededor del pastel
+  [[-4.6, 1.2, tema.b, .9], [4.3, 1.6, '#7ce0ff', .75], [-3.8, 3.4, '#ffd36b', .6]].forEach(([x, z, col, t]) => {
+    const r = new THREE.Group();
+    const caja = new THREE.Mesh(new THREE.BoxGeometry(t, t, t), new THREE.MeshStandardMaterial({ color: col, roughness: .45 })); caja.position.y = t / 2; r.add(caja);
+    [0, Math.PI / 2].forEach(a => { const c = new THREE.Mesh(new THREE.BoxGeometry(t * 1.02, t * 1.02, t * .16), new THREE.MeshStandardMaterial({ color: '#fff3c4', metalness: .4, roughness: .3 })); c.position.y = t / 2; c.rotation.y = a; r.add(c); });
+    const m = new THREE.Mesh(new THREE.TorusGeometry(t * .16, t * .05, 8, 16), new THREE.MeshStandardMaterial({ color: '#fff3c4', metalness: .4, roughness: .3 })); m.position.y = t + .05; r.add(m);
+    r.position.set(x, -2.2, z); r.rotation.y = rand(0, 3); escena.add(r);
+  });
   const plato = new THREE.Mesh(new THREE.CylinderGeometry(2.9, 2.6, .15, 64), new THREE.MeshStandardMaterial({ color: '#f4f0ff', roughness: .25, metalness: .2 }));
   plato.position.y = -2.12; escena.add(plato);
+  const filo = new THREE.Mesh(new THREE.TorusGeometry(2.86, .05, 8, 96), new THREE.MeshStandardMaterial({ color: '#e8c060', metalness: 1, roughness: .25 })); filo.rotation.x = Math.PI / 2; filo.position.y = -2.05; escena.add(filo);
 
   const pastelG = new THREE.Group();
   escena.add(pastelG);

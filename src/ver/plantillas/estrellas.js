@@ -25,6 +25,31 @@ export default async function estrellas(motor, ui, carta, opciones) {
   const D = 16; // distancia de las figuras
   const tb = ctx.halo('#fff', 1).material.map;
 
+  // Vía Láctea: una banda de polvo de estrellas que cruza el cielo
+  {
+    const nV = Math.round(9000 * Math.max(.5, motor.q.mult)), pV = new Float32Array(nV * 3), cV = new Float32Array(nV * 3);
+    const cA = new THREE.Color('#cfd8ff'), cB = new THREE.Color('#ffd9b8'), cC = new THREE.Color(tema.c), tmp = new THREE.Color();
+    for (let i = 0; i < nV; i++) {
+      const x = rand(-180, 180), ancho = 14 * Math.exp(-Math.pow(x / 160, 2)) + 4;
+      const off = (Math.random() + Math.random() + Math.random() - 1.5) * ancho;
+      pV.set([x, x * .38 + off, -140 + rand(-20, 20)], i * 3);
+      tmp.copy(Math.random() < .5 ? cA : cB).lerp(cC, Math.random() * .3); cV.set([tmp.r, tmp.g, tmp.b], i * 3);
+    }
+    const gV = new THREE.BufferGeometry(); gV.setAttribute('position', new THREE.BufferAttribute(pV, 3)); gV.setAttribute('color', new THREE.BufferAttribute(cV, 3));
+    const via = new THREE.Points(gV, new THREE.PointsMaterial({ size: .5, vertexColors: true, map: tb, transparent: true, opacity: .55, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+    escena.add(via);
+    // nubes de polvo oscuro y brillante sobre la banda
+    for (let i = 0; i < 7; i++) { const h = ctx.halo(i % 2 ? '#8fa8ff' : '#ffb38a', rand(30, 60), .12); const x = rand(-140, 140); h.position.set(x, x * .38 + rand(-6, 6), -150); escena.add(h); }
+    // un planeta con anillo a lo lejos
+    const planeta = new THREE.Group();
+    const esfera = new THREE.Mesh(new THREE.SphereGeometry(3, 32, 24), new THREE.MeshStandardMaterial({ color: '#c99a6a', roughness: .8, emissive: '#3a2010', emissiveIntensity: .4 }));
+    const anillo = new THREE.Mesh(new THREE.RingGeometry(4, 6.2, 64), new THREE.MeshBasicMaterial({ color: '#e8d0a8', transparent: true, opacity: .45, side: THREE.DoubleSide }));
+    anillo.rotation.x = 1.2; planeta.add(esfera, anillo);
+    const luzP = new THREE.DirectionalLight('#ffe6c8', 1.2); luzP.position.set(-30, 20, 10); escena.add(luzP);
+    planeta.position.set(-42, 22, -90); escena.add(planeta);
+    ctx.agregar((dt) => { planeta.rotation.y += dt * .05; });
+  }
+
   // estrellas fugaces de fondo
   ctx.agregar((dt, t) => {
     if (Math.random() < dt * .25) {

@@ -261,3 +261,74 @@ export const FORMAS = {
     return Math.max(0, .13 - d);
   })
 };
+
+// ---------- texturas pintadas (detalle) ----------
+function lienzo(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return { c, g: c.getContext('2d') }; }
+function aTextura(c, repetir = 1) {
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  if (repetir !== 1) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(repetir, repetir); }
+  return t;
+}
+// madera con vetas
+export function texturaMadera(claro = '#6b3a22', oscuro = '#2a120a', w = 512, h = 512) {
+  const { c, g } = lienzo(w, h);
+  g.fillStyle = claro; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 90; i++) {
+    const y = Math.random() * h, a = Math.random() * 12 + 4, f = Math.random() * .03 + .01;
+    g.strokeStyle = `rgba(${oscuro === '#2a120a' ? '40,16,8' : '0,0,0'},${Math.random() * .25 + .05})`; g.lineWidth = Math.random() * 3 + .5;
+    g.beginPath(); for (let x = 0; x <= w; x += 8) g.lineTo(x, y + Math.sin(x * f + i) * a); g.stroke();
+  }
+  for (let i = 0; i < 6; i++) { // nudos
+    const x = Math.random() * w, y = Math.random() * h;
+    for (let r = 18; r > 2; r -= 4) { g.strokeStyle = 'rgba(30,10,4,.25)'; g.beginPath(); g.ellipse(x, y, r * 1.8, r, 0, 0, Math.PI * 2); g.stroke(); }
+  }
+  const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, 'rgba(255,220,180,.08)'); gr.addColorStop(1, 'rgba(0,0,0,.25)');
+  g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  return aTextura(c);
+}
+// venas para pétalos y hojas (blanco con líneas: se multiplica por el color)
+export function texturaVenas(hoja = false) {
+  const { c, g } = lienzo(256, 256);
+  g.fillStyle = '#ffffff'; g.fillRect(0, 0, 256, 256);
+  const base = hoja ? 'rgba(20,60,10,' : 'rgba(90,0,20,';
+  g.strokeStyle = base + '.55)'; g.lineWidth = hoja ? 4 : 2;
+  g.beginPath(); g.moveTo(128, 256); g.lineTo(128, 0); g.stroke();
+  for (let i = 0; i < (hoja ? 9 : 14); i++) {
+    const y = 250 - i * (hoja ? 26 : 17), s = i % 2 ? 1 : -1;
+    g.strokeStyle = base + (hoja ? '.4)' : '.18)'); g.lineWidth = hoja ? 2 : 1;
+    [-1, 1].forEach(lado => { g.beginPath(); g.moveTo(128, y); g.quadraticCurveTo(128 + lado * 50, y - 20 - s * 4, 128 + lado * 120, y - 60); g.stroke(); });
+  }
+  // borde un poco más oscuro y textura aterciopelada
+  const gr = g.createRadialGradient(128, 200, 40, 128, 140, 170); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(1, hoja ? 'rgba(0,40,0,.25)' : 'rgba(60,0,10,.35)');
+  g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 2500; i++) { g.fillStyle = `rgba(0,0,0,${Math.random() * .05})`; g.fillRect(Math.random() * 256, Math.random() * 256, 1, 1); }
+  return aTextura(c);
+}
+// mantel de encaje redondo
+export function texturaEncaje(color = 'rgba(255,240,230,') {
+  const { c, g } = lienzo(512, 512);
+  g.translate(256, 256);
+  for (let r = 250; r > 30; r -= 34) {
+    g.strokeStyle = color + '.55)'; g.lineWidth = 2; g.beginPath(); g.arc(0, 0, r, 0, Math.PI * 2); g.stroke();
+    const n = Math.round(r / 7);
+    for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2; g.fillStyle = color + '.5)'; g.beginPath(); g.arc(Math.cos(a) * (r - 14), Math.sin(a) * (r - 14), 6, 0, Math.PI * 2); g.fill(); }
+  }
+  for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2; g.strokeStyle = color + '.35)'; g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(a) * 250, Math.sin(a) * 250); g.stroke(); }
+  return aTextura(c);
+}
+// tela / papel con trama fina
+export function texturaTela(color = '#ffffff', trama = 'rgba(0,0,0,.06)', w = 256) {
+  const { c, g } = lienzo(w, w);
+  g.fillStyle = color; g.fillRect(0, 0, w, w);
+  g.strokeStyle = trama; g.lineWidth = 1;
+  for (let i = 0; i < w; i += 3) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, w); g.stroke(); g.beginPath(); g.moveTo(0, i); g.lineTo(w, i); g.stroke(); }
+  for (let i = 0; i < 1500; i++) { g.fillStyle = `rgba(0,0,0,${Math.random() * .04})`; g.fillRect(Math.random() * w, Math.random() * w, 2, 1); }
+  return aTextura(c, 2);
+}
+// sombra suave redonda (para apoyar los objetos en el suelo)
+export function texturaSombra() {
+  const { c, g } = lienzo(128, 128);
+  const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, 'rgba(0,0,0,.6)'); gr.addColorStop(.5, 'rgba(0,0,0,.3)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+  return aTextura(c);
+}

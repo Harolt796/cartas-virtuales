@@ -1,5 +1,6 @@
 // 📖 Libro Pop-up: abre el libro, pasa las páginas y las figuras de papel se levantan con cada recuerdo
 import { THREE, anim, ease, esperar, rand, sonar, base, finalNombre, volar } from '../kit.js';
+import { taza, velaEncendida, ramito } from '../decor.js';
 import { partirTexto } from '../util.js';
 
 const PT = l => l === 'pt';
@@ -23,6 +24,12 @@ export default async function libro(motor, ui, carta, opciones) {
   })();
   const mesa = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.MeshStandardMaterial({ map: vetas, roughness: .7 }));
   mesa.rotation.x = -Math.PI / 2; mesa.position.y = -.2; escena.add(mesa);
+  // detalles sobre la mesa: té, vela y flores secas
+  const tz = taza(); tz.position.set(5.2, -.2, 1.6); tz.rotation.y = -.6; escena.add(tz);
+  const vl = velaEncendida(ctx, { alto: .9 }); vl.position.set(-5.4, -.2, -1.2); escena.add(vl);
+  const vl2 = velaEncendida(ctx, { alto: .55 }); vl2.position.set(-4.7, -.2, -.4); escena.add(vl2);
+  const rm = ramito(); rm.position.set(5.6, -.2, -2.4); rm.rotation.z = 1.35; rm.rotation.y = .4; escena.add(rm);
+  [tz, vl, rm].forEach(o => { const s = ctx.sombra(1.1, .45); s.position.set(o.position.x, -.19, o.position.z); escena.add(s); });
   // polvo dorado en el aire
   const nP = 200, pP = new Float32Array(nP * 3);
   for (let i = 0; i < nP; i++) pP.set([rand(-8, 8), rand(0, 8), rand(-6, 6)], i * 3);
