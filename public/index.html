@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/creador.css?v=20261129d">
+  <link rel="stylesheet" href="css/creador.css?v=20261129e">
 </head>
 <body>
   <div class="cielo" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -95,8 +95,8 @@
           <section class="paso" data-paso="1" hidden>
             <h2 data-i18n="p2.h">¿Para quién es?</h2>
             <p class="sub" data-i18n="p2.p">Su nombre aparece en el sobre y al final se escribe con estrellas.</p>
-            <label class="campo"><span data-i18n="f.para">Para (quien la recibe)</span><input name="para" maxlength="40" data-ph="ph.para" placeholder="Ej: María" enterkeyhint="next"></label>
-            <label class="campo"><span data-i18n="f.de">De (tu nombre)</span><input name="de" maxlength="40" data-ph="ph.de" placeholder="Ej: Juan" enterkeyhint="next"><small class="ayuda" data-i18n="f.de.a">Tu inicial va en el sello de cera.</small></label>
+            <label class="campo"><span data-i18n="f.para">Para (quien la recibe)</span><input name="para" maxlength="40" data-ph="ph.para" placeholder="Ej: María" enterkeyhint="next"><span class="genero" role="radiogroup" aria-label="Quien recibe es"><label><input type="radio" name="gp" value="f"><span data-i18n="g.f">👩 Mujer</span></label><label><input type="radio" name="gp" value="m"><span data-i18n="g.m">👨 Hombre</span></label></span></label>
+            <label class="campo"><span data-i18n="f.de">De (tu nombre)</span><input name="de" maxlength="40" data-ph="ph.de" placeholder="Ej: Juan" enterkeyhint="next"><small class="ayuda" data-i18n="f.de.a">Tu inicial va en el sello de cera.</small><span class="genero" role="radiogroup" aria-label="Tú eres"><label><input type="radio" name="gd" value="f"><span data-i18n="g.f">👩 Mujer</span></label><label><input type="radio" name="gd" value="m"><span data-i18n="g.m">👨 Hombre</span></label></span><small class="ayuda" data-i18n="g.a">Así los personajes y las frases de la historia se adaptan.</small></label>
             <label class="campo"><span data-i18n="f.l">Idioma de la carta</span><select name="l"><option value="es">Español</option><option value="pt">Português</option></select></label>
           </section>
 
@@ -198,9 +198,9 @@
   </footer>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="js/carta.js?v=20261129d"></script>
-  <script src="js/qrcode.js?v=20261129d"></script>
-  <script src="js/musica.js?v=20261129d"></script>
-  <script src="js/creador.js?v=20261129d"></script>
+  <script src="js/carta.js?v=20261129e"></script>
+  <script src="js/qrcode.js?v=20261129e"></script>
+  <script src="js/musica.js?v=20261129e"></script>
+  <script src="js/creador.js?v=20261129e"></script>
 </body>
 </html>

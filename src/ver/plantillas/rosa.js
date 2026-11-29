@@ -192,7 +192,7 @@ export default async function rosa(motor, ui, carta, opciones) {
   ctx.fuegos.explotar(new THREE.Vector3(0, .5, 0), '#ffd6a0', 200, 5);
   lluviaPetalos(ctx, geoMsj, matPetalo);
   await volar(ctx, new THREE.Vector3(0, 2.4, distCam() + 6), new THREE.Vector3(0, 2.4, 0), 2.4);
-  await finalNombre(ctx, ui, carta, opciones, { centro: new THREE.Vector3(0, 2.4, 0), dist: distCam() + 6, colores: [tema.a, '#ff8fa3', '#ffffff', '#ffd6a0'] });
+  await finalNombre(ctx, ui, carta, opciones, { forma: 'corazon', centro: new THREE.Vector3(0, 2.4, 0), dist: distCam() + 6, colores: [tema.a, '#ff8fa3', '#ffffff', '#ffd6a0'] });
 }
 
 function lluviaPetalos(ctx, geo, mat) {

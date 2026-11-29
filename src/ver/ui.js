@@ -128,8 +128,8 @@ export class UI {
   }
 
   // ---------- final ----------
-  final({ titulo, texto, firma, gif, emoji, crearUrl, alRepetir }) {
-    const capa = this.el('div', 'final');
+  final({ titulo, texto, firma, gif, emoji, crearUrl, alRepetir, variante }) {
+    const capa = this.el('div', 'final' + (variante ? ' v-' + variante : ''));
     const caja = this.el('div', 'final-caja');
     if (!gif && emoji) caja.appendChild(this.el('div', 'final-emoji', emoji));
     if (gif) {

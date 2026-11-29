@@ -189,5 +189,5 @@ export default async function regalo(motor, ui, carta, opciones) {
 
   // ---------- final ----------
   await volar(ctx, new THREE.Vector3(0, 4.5, lejos() + 7), new THREE.Vector3(0, 4.5, 0), 1.8);
-  await finalNombre(ctx, ui, carta, opciones, { centro: new THREE.Vector3(0, 4.5, 0), dist: lejos() + 7 });
+  await finalNombre(ctx, ui, carta, opciones, { forma: 'regalo', centro: new THREE.Vector3(0, 4.5, 0), dist: lejos() + 7 });
 }

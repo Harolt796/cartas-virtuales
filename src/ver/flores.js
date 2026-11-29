@@ -388,7 +388,7 @@ export async function flores(motor, ui, carta, opciones) {
   for (let i = 1; i < cor.length; i += 3) cor[i] += cam.aspect < 1 ? 3 : 2;
   nubeFinal.formar(cor, 2.4);
   await esperar(700);
-  ui.final({ titulo: carta.t, texto: carta.m, firma: carta.de ? `${carta.o} — ${carta.de}` : carta.o, crearUrl: opciones.crearUrl, alRepetir: opciones.repetir });
+  ui.final({ titulo: carta.t, texto: carta.m, firma: carta.de ? `${carta.o} — ${carta.de}` : carta.o, variante: 'flores', crearUrl: opciones.crearUrl, alRepetir: opciones.repetir });
   motor.alTocar = ray => {
     const p = ray.ray.at(20, new THREE.Vector3());
     fuegos.explotar(p, ['#ffcc00', tema.a, '#ffffff'][Math.floor(rand(0, 3))], 200, 7);

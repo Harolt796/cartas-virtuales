@@ -182,5 +182,5 @@ export default async function libro(motor, ui, carta, opciones) {
   sonar.campana();
   ctx.fuegos.explotar(libroG.localToWorld(new THREE.Vector3(-W / 2, 2, .5)), tema.a, 260, 5);
   await volar(ctx, new THREE.Vector3(0, 4.5, lejos() + 4), new THREE.Vector3(0, 3.5, 0), 2);
-  await finalNombre(ctx, ui, carta, opciones, { centro: new THREE.Vector3(0, 3.5, 0), dist: lejos() + 4, colores: [tema.a, '#ffd9a0', '#ffffff', tema.b] });
+  await finalNombre(ctx, ui, carta, opciones, { forma: 'libro', centro: new THREE.Vector3(0, 3.5, 0), dist: lejos() + 4, colores: [tema.a, '#ffd9a0', '#ffffff', tema.b] });
 }

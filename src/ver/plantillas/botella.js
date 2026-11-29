@@ -199,5 +199,5 @@ export default async function botella(motor, ui, carta, opciones) {
   await anim(3, k => { escritoMat.uniforms.uK.value = k * 1.05; }, ease.inOut);
   await esperar(1000);
   await volar(ctx, new THREE.Vector3(0, 3.5, 16), new THREE.Vector3(0, 3.5, -4), 2);
-  await finalNombre(ctx, ui, carta, opciones, { centro: new THREE.Vector3(0, 4.5, -4), dist: 20, colores: ['#fff0c0', '#ffc58a', tema.a, '#ffffff'] });
+  await finalNombre(ctx, ui, carta, opciones, { forma: 'ola', centro: new THREE.Vector3(0, 4.5, -4), dist: 20, colores: ['#fff0c0', '#ffc58a', tema.a, '#ffffff'] });
 }

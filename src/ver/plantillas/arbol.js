@@ -160,5 +160,5 @@ export default async function arbol(motor, ui, carta, opciones) {
     lluvia.instanceMatrix.needsUpdate = true;
   });
   await volar(ctx, new THREE.Vector3(0, 6, lejos() + 6), new THREE.Vector3(0, 7, 0), 2);
-  await finalNombre(ctx, ui, carta, opciones, { centro: new THREE.Vector3(0, 7.5, 0), dist: lejos() + 6, colores: ['#ffc2d9', '#ffffff', tema.a, '#ff9ec4'] });
+  await finalNombre(ctx, ui, carta, opciones, { forma: 'flor', centro: new THREE.Vector3(0, 7.5, 0), dist: lejos() + 6, colores: ['#ffc2d9', '#ffffff', tema.a, '#ff9ec4'] });
 }

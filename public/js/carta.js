@@ -205,6 +205,8 @@
       l: d.l === 'pt' ? 'pt' : 'es',
       para: txt(d.para, LIMITES.para),
       de: txt(d.de, LIMITES.de),
+      gp: d.gp === 'f' || d.gp === 'm' ? d.gp : '',
+      gd: d.gd === 'f' || d.gd === 'm' ? d.gd : '',
       t: txt(d.t, LIMITES.t),
       o: txt(d.o, LIMITES.o),
       m: txt(d.m, LIMITES.m),
@@ -257,6 +259,13 @@
     }
   }
 
+  // adapta palabras según si quien envía / recibe es mujer u hombre
+  function genero(s, d) {
+    if (!s) return s;
+    if (d.gd === 'f') s = s.replace(/\bObrigado\b/g, 'Obrigada').replace(/\bobrigado\b/g, 'obrigada');
+    if (d.gp) s = s.replace(/([A-Za-zÀ-ÿ]+)@/g, (x, r) => r + (d.gp === 'f' ? 'a' : 'o'));
+    return s;
+  }
   function textos(c, l) { return T[l === 'pt' ? 'pt' : 'es'][OCASIONES.includes(c) ? c : 'amor']; }
 
   // Mezcla lo que escribió la persona con los textos de la ocasión
@@ -267,12 +276,12 @@
     const h = [];
     for (let i = 0; i < n; i++) {
       const u = d.h[i] || {};
-      h.push({ t: u.t || base.h[i][0], x: u.x || base.h[i][1] });
+      h.push({ t: u.t || genero(base.h[i][0], d), x: u.x || genero(base.h[i][1], d) });
     }
     const tema = Object.assign({}, TEMAS[d.c]);
     if (d.k !== '') tema.a = COLORES[Number(d.k)];
     if (d.e) tema.emoji = d.e;
-    return Object.assign({}, d, { t: d.t || base.t, o: d.o || base.o, m: d.m || base.m, h, tema });
+    return Object.assign({}, d, { t: d.t || genero(base.t, d), o: d.o || genero(base.o, d), m: d.m || genero(base.m, d), h, tema });
   }
 
   window.Carta = { LIMITES, PLANTILLAS, MUSICA_DEF, OCASION_DEF, COLORES, OCASIONES, MUSICAS, TEMAS, textos, limpiar, completar, codificar, decodificar };

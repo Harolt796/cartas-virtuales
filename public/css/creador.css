@@ -281,3 +281,11 @@ input:focus, textarea:focus, select:focus { outline: none; border-color: var(--o
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* mujer / hombre al lado del nombre */
+.genero { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+.genero label { cursor: pointer; }
+.genero input { position: absolute; opacity: 0; pointer-events: none; }
+.genero span { display: inline-block; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--borde); background: rgba(255,255,255,.05); font-size: .88rem; transition: .2s; }
+.genero input:checked + span { border-color: var(--borde-oro, #ffcc00); background: rgba(255, 204, 0, .14); color: #fff; box-shadow: 0 0 0 3px rgba(255, 204, 0, .12); }
+.genero input:focus-visible + span { outline: 2px solid #ffcc00; outline-offset: 2px; }

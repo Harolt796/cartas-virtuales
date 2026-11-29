@@ -253,13 +253,18 @@ export async function abrirSobre(motor, ui, carta) {
     cuerpo.rotation.z = k * .5;
     cuerpo.rotation.x = k * .6;
   }, ease.in);
-  const zFinal = cam.position.z - 2.4;
+  // se acerca solo hasta que la carta entra completa en la pantalla (celular, tablet o PC)
+  const tt = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2));
+  const dCarta = Math.max((W * .9) / (2 * tt * cam.aspect * .84), (H * .9) / (2 * tt * .62));
+  const zFinal = cam.position.z - dCarta;
   const desde = carta3d.position.clone();
   await anim(1.8, k => {
     carta3d.position.set(desde.x, desde.y * (1 - k), desde.z + (zFinal - desde.z) * k);
     carta3d.rotation.y = Math.sin(k * Math.PI) * .25;
   }, ease.inOut);
   fuegos.explotar(new THREE.Vector3(0, 0, zFinal - 1), tema.b, 300, 5);
+  // un momento para leer de quién y para quién es
+  await anim(1.6, k => { carta3d.position.y = Math.sin(k * Math.PI) * .08; carta3d.rotation.x = Math.sin(k * Math.PI * 2) * .03; });
 
   // 7) destello y listo
   sonar.campana();

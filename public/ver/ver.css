@@ -175,3 +175,72 @@ html, body { height: 100dvh; }
 }
 /* mientras se lee un mensaje, el marcador del juego se esconde para no taparlo */
 #ui:has(.msg.ver) .hud, #ui:has(.msg.ver) .pista, #ui:has(.final.ver) .hud { opacity: 0 !important; }
+
+/* ---------- v4 · cada plantilla tiene su propio cierre ---------- */
+@keyframes finSube { from { transform: translateY(60px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes finZoom { from { transform: scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes finGira { from { transform: perspective(900px) rotateY(-70deg); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes finCae { 0% { transform: translateY(-120%); opacity: 0; } 70% { transform: translateY(4%); opacity: 1; } 100% { transform: none; } }
+@keyframes finPagina { from { transform: perspective(900px) rotateX(70deg); transform-origin: bottom; opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes finRebote { 0% { transform: scale(.3); opacity: 0; } 60% { transform: scale(1.06); opacity: 1; } 80% { transform: scale(.97); } 100% { transform: none; } }
+@keyframes finOla { 0% { transform: translateX(-40px) rotate(-2deg); opacity: 0; } 100% { transform: none; opacity: 1; } }
+@keyframes finPixel { 0% { clip-path: inset(0 100% 0 0); } 100% { clip-path: inset(0 0 0 0); } }
+.final[class*=" v-"].ver .final-caja { animation: finSube .9s cubic-bezier(.2, .9, .3, 1.1) both; }
+
+.v-rosa .final-caja { background: linear-gradient(170deg, rgba(60, 4, 20, .9), rgba(20, 2, 10, .92)); border-color: rgba(255, 77, 109, .55); }
+.v-rosa .final-h { color: #ffb3c1; }
+.final.v-rosa.ver .final-caja { animation-name: finZoom; }
+
+.v-pastel .final-caja { background: linear-gradient(170deg, rgba(255, 140, 180, .25), rgba(40, 10, 50, .9)); border: 2px dashed rgba(255, 211, 107, .7); }
+.v-pastel .final-h { font-family: 'Poppins', sans-serif; font-weight: 800; letter-spacing: -1px; font-size: clamp(1.8rem, min(8vw, 7vh), 3rem); color: #ffe066; }
+.final.v-pastel.ver .final-caja { animation-name: finRebote; }
+
+.v-regalo .final-caja { background: linear-gradient(160deg, rgba(120, 20, 50, .88), rgba(30, 8, 40, .92)); border: 3px solid #ffd36b; box-shadow: 0 0 0 6px rgba(255, 211, 107, .15), 0 20px 60px rgba(0, 0, 0, .5); }
+.final.v-regalo.ver .final-caja { animation-name: finCae; animation-duration: 1.1s; }
+
+.v-globos .final-caja { background: linear-gradient(180deg, rgba(255, 170, 120, .25), rgba(30, 20, 60, .9)); border-radius: 34px; }
+.v-globos .final-h { color: #fff; text-shadow: 0 0 24px rgba(255, 150, 120, .8); }
+
+.v-linternas .final-caja { background: radial-gradient(circle at 50% 0%, rgba(255, 170, 60, .35), rgba(20, 8, 30, .92) 65%); border-color: rgba(255, 170, 60, .6); }
+.v-linternas .final-h { color: #ffc46b; }
+.final.v-linternas.ver .final-caja { animation-name: finZoom; animation-duration: 1.4s; }
+
+.v-estrellas .final-caja { background: rgba(6, 10, 30, .88); border-color: rgba(180, 200, 255, .45); box-shadow: 0 0 60px rgba(120, 150, 255, .25); }
+.v-estrellas .final-h { color: #dfe8ff; text-shadow: 0 0 20px #8fa8ff; }
+.final.v-estrellas.ver .final-caja { animation-name: finGira; }
+
+.v-libro .final-caja { background: #fbf3e0; border: none; color: #4a2a14; box-shadow: 0 20px 60px rgba(0, 0, 0, .55); }
+.v-libro .final-p { color: #4a2a14; }
+.v-libro .final-h { color: #a0283c; text-shadow: none; }
+.v-libro .final-f { color: #7a4a28; }
+.final.v-libro.ver .final-caja { animation-name: finPagina; }
+
+.v-botella .final-caja { background: linear-gradient(180deg, rgba(255, 240, 200, .95), rgba(240, 215, 160, .95)); color: #4a3218; border: 1px solid #c9a46a; border-radius: 6px 6px 30px 30px; }
+.v-botella .final-p { color: #4a3218; }
+.v-botella .final-h { color: #8a3a1e; text-shadow: none; }
+.v-botella .final-f { color: #6a4a28; }
+.final.v-botella.ver .final-caja { animation-name: finOla; }
+
+.v-arbol .final-caja { background: linear-gradient(170deg, rgba(255, 194, 217, .22), rgba(30, 14, 34, .9)); border-color: rgba(255, 194, 217, .6); border-radius: 40px 12px 40px 12px; }
+.v-arbol .final-h { color: #ffd1e3; }
+
+.v-arcade .final-caja { background: #0a0a1a; border: 4px solid #7cff6b; border-radius: 0; box-shadow: 6px 6px 0 #ff4d6d; font-family: 'Press Start 2P', monospace; }
+.v-arcade .final-h { font-family: 'Press Start 2P', monospace; font-size: clamp(1rem, 5vw, 1.6rem); color: #ffe066; text-shadow: 3px 3px 0 #ff4d6d; line-height: 1.4; }
+.v-arcade .final-p { font-size: clamp(.7rem, 2.6vw, .85rem); line-height: 1.9; }
+.v-arcade .final-f { font-family: 'Press Start 2P', monospace; font-size: .8rem; color: #7cff6b; }
+.final.v-arcade.ver .final-caja { animation: finPixel .9s steps(12) both; }
+
+.v-cuento .final-caja { background: linear-gradient(170deg, rgba(255, 250, 235, .96), rgba(250, 232, 205, .96)); color: #4a2a14; border: 3px double #c99a4a; }
+.v-cuento .final-p { color: #4a2a14; }
+.v-cuento .final-h { color: #8a2a5a; text-shadow: none; }
+.v-cuento .final-f { color: #7a4a28; }
+.v-cuento .final-caja::before { content: '— Fin —'; display: block; font: italic .95rem Georgia, serif; color: #a07a4a; letter-spacing: 2px; }
+.final.v-cuento.ver .final-caja { animation-name: finPagina; }
+
+.v-flores .final-caja { background: linear-gradient(170deg, rgba(255, 210, 60, .2), rgba(20, 16, 40, .9)); border-color: rgba(255, 204, 0, .55); }
+.final.v-flores.ver .final-caja { animation-name: finRebote; }
+
+.v-universo .final-caja { background: radial-gradient(circle at 50% -20%, rgba(150, 90, 255, .35), rgba(8, 4, 24, .92) 70%); border-color: rgba(167, 139, 250, .55); }
+.final.v-universo.ver .final-caja { animation-name: finGira; animation-duration: 1.2s; }
+/* en paneles claros, el botón secundario necesita contraste */
+.v-libro .btn-sec, .v-botella .btn-sec, .v-cuento .btn-sec { color: #4a2a14; border-color: rgba(74, 42, 20, .35); background: rgba(74, 42, 20, .06); }

@@ -236,5 +236,5 @@ export default async function pastel(motor, ui, carta, opciones) {
 
   // ---------- final ----------
   await volar(ctx, new THREE.Vector3(0, 3.5, lejos() + 7), new THREE.Vector3(0, 3.5, 0), 2);
-  await finalNombre(ctx, ui, carta, opciones, { centro: new THREE.Vector3(0, 3.5, 0), dist: lejos() + 7, colores: [tema.a, '#ffd36b', '#ffffff', tema.b] });
+  await finalNombre(ctx, ui, carta, opciones, { forma: 'pastel', centro: new THREE.Vector3(0, 3.5, 0), dist: lejos() + 7, colores: [tema.a, '#ffd36b', '#ffffff', tema.b] });
 }

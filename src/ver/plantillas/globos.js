@@ -152,5 +152,5 @@ export default async function globos(motor, ui, carta, opciones) {
   sonar.acierto();
   confeti(ctx, new THREE.Vector3(0, 6, 0), cols, Math.round(260 * Math.max(.6, motor.q.mult)), 16);
   await esperar(1500);
-  await finalNombre(ctx, ui, carta, opciones, { centro: new THREE.Vector3(0, 8, -2), dist: 20, colores: [tema.a, tema.b, '#ffffff', '#ffe066'] });
+  await finalNombre(ctx, ui, carta, opciones, { forma: 'globos', centro: new THREE.Vector3(0, 8, -2), dist: 20, colores: [tema.a, tema.b, '#ffffff', '#ffe066'] });
 }

@@ -67,7 +67,7 @@
       's1': 'Ocasión', 's2': 'Nombres', 's3': 'Mensajes', 's4': 'Estilo',
       'p1.h': '¿Para qué ocasión?', 'p1.p': 'Te damos los textos listos y los colores. Después puedes cambiarlos.',
       'p2.h': '¿Para quién es?', 'p2.p': 'Su nombre aparece en el sobre y al final se escribe con estrellas.',
-      'f.para': 'Para (quien la recibe)', 'f.de': 'De (tu nombre)', 'f.de.a': 'Tu inicial va en el sello de cera.', 'ph.para': 'Ej: María', 'ph.de': 'Ej: Juan', 'f.l': 'Idioma de la carta',
+      'g.f': '👩 Mujer', 'g.m': '👨 Hombre', 'g.a': 'Así los personajes y las frases de la historia se adaptan.', 'f.para': 'Para (quien la recibe)', 'f.de': 'De (tu nombre)', 'f.de.a': 'Tu inicial va en el sello de cera.', 'ph.para': 'Ej: María', 'ph.de': 'Ej: Juan', 'f.l': 'Idioma de la carta',
       'p3.h': 'Escribe tus mensajes', 'p3.p': 'Lo que dejes vacío usa el texto de ejemplo (en gris).', 'b.ejemplo': '✍️ Copiar el ejemplo para editarlo',
       'f.t': 'Título grande del final', 'f.m': 'Mensaje final', 'f.o': 'Firma', 'h.h': (n) => `Los ${n} mensajes escondidos`, 'h.n': (i) => `Mensaje ${i}`, 'h.t': 'Título', 'h.x': 'Texto',
       'p4.h': 'Dale tu estilo', 'p4.p': 'Color, un emoji y la música que suena al abrirla.', 'f.k': 'Color', 'f.e': 'Emoji de la carta', 'f.a': 'Música', 'k.auto': 'Según la ocasión',
@@ -95,7 +95,7 @@
       's1': 'Ocasião', 's2': 'Nomes', 's3': 'Mensagens', 's4': 'Estilo',
       'p1.h': 'Para qual ocasião?', 'p1.p': 'Damos os textos prontos e as cores. Depois você pode mudar.',
       'p2.h': 'Para quem é?', 'p2.p': 'O nome aparece no envelope e no final é escrito com estrelas.',
-      'f.para': 'Para (quem recebe)', 'f.de': 'De (seu nome)', 'f.de.a': 'Sua inicial vai no selo de cera.', 'ph.para': 'Ex: Maria', 'ph.de': 'Ex: João', 'f.l': 'Idioma da carta',
+      'g.f': '👩 Mulher', 'g.m': '👨 Homem', 'g.a': 'Assim os personagens e as frases da história se adaptam.', 'f.para': 'Para (quem recebe)', 'f.de': 'De (seu nome)', 'f.de.a': 'Sua inicial vai no selo de cera.', 'ph.para': 'Ex: Maria', 'ph.de': 'Ex: João', 'f.l': 'Idioma da carta',
       'p3.h': 'Escreva suas mensagens', 'p3.p': 'O que ficar vazio usa o texto de exemplo (em cinza).', 'b.ejemplo': '✍️ Copiar o exemplo para editar',
       'f.t': 'Título grande do final', 'f.m': 'Mensagem final', 'f.o': 'Assinatura', 'h.h': (n) => `As ${n} mensagens escondidas`, 'h.n': (i) => `Mensagem ${i}`, 'h.t': 'Título', 'h.x': 'Texto',
       'p4.h': 'Dê o seu estilo', 'p4.p': 'Cor, um emoji e a música que toca ao abrir.', 'f.k': 'Cor', 'f.e': 'Emoji da carta', 'f.a': 'Música', 'k.auto': 'Pela ocasião',
@@ -139,7 +139,7 @@
   }
 
   // ---------- estado ----------
-  let estado = { p: 'rosa', c: 'amor', l: UI, para: '', de: '', a: '', k: '', e: '', textos: {} };
+  let estado = { p: 'rosa', c: 'amor', l: UI, para: '', de: '', gp: '', gd: '', a: '', k: '', e: '', textos: {} };
   try { const g = JSON.parse(localStorage.getItem(GUARDA)); if (g && g.p) estado = Object.assign(estado, g); } catch (e) { /* nada */ }
   const clave = () => `${estado.p}:${estado.c}`;
   const textos = () => estado.textos[clave()] || (estado.textos[clave()] = { t: '', m: '', o: '', h: [] });
@@ -147,7 +147,7 @@
   const musica = () => estado.a || Carta.MUSICA_DEF[estado.p];
   function datos() {
     const x = textos();
-    return { p: estado.p, c: estado.c, l: estado.l, para: estado.para, de: estado.de, a: musica(), k: estado.k, e: estado.e, t: x.t, m: x.m, o: x.o, h: x.h };
+    return { p: estado.p, c: estado.c, l: estado.l, para: estado.para, de: estado.de, gp: estado.gp || '', gd: estado.gd || '', a: musica(), k: estado.k, e: estado.e, t: x.t, m: x.m, o: x.o, h: x.h };
   }
 
   // ---------- galería ----------
@@ -487,6 +487,7 @@
     if (n === 'c') { estado.c = e.target.value; estado._cElegida = true; sonido('click'); }
     else if (n === 'a') { estado.a = e.target.value; sonido('click'); pintarEstilo(); }
     else if (n === 'l') estado.l = e.target.value;
+    else if (n === 'gp' || n === 'gd') { estado[n] = e.target.value; sonido('click'); }
     cambio();
   });
   form.addEventListener('input', e => {
@@ -531,7 +532,7 @@
 
   // ---------- inicio ----------
   try { const u = localStorage.getItem('cartas-virtuales:ui'); if (u === 'es' || u === 'pt') UI = u; } catch (e) { /* nada */ }
-  form.para.value = estado.para; form.de.value = estado.de; form.l.value = estado.l || UI;
+  form.para.value = estado.para; form.de.value = estado.de; form.gp.value = estado.gp || ''; form.gd.value = estado.gd || ''; form.l.value = estado.l || UI;
   aplicarIdioma(UI);
   sobrePortada();
   // ?p=rosa abre el editor con esa plantilla

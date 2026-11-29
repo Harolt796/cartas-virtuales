@@ -161,5 +161,5 @@ export default async function arcade(motor, ui, carta, opciones) {
   nivel = 2; estado = 'gano'; tTexto = 0;
   sonar.campana();
   await esperar(2600);
-  ui.final({ titulo: carta.t, texto: carta.m, firma: carta.de ? `${carta.o} — ${carta.de}` : carta.o, emoji: '🏆', crearUrl: opciones.crearUrl, alRepetir: opciones.repetir });
+  ui.final({ titulo: carta.t, texto: carta.m, firma: carta.de ? `${carta.o} — ${carta.de}` : carta.o, emoji: '🏆', variante: 'arcade', crearUrl: opciones.crearUrl, alRepetir: opciones.repetir });
 }

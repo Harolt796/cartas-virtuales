@@ -153,6 +153,6 @@ export default async function linternas(motor, ui, carta, opciones) {
   sonar.brillo();
   await anim(3, k => { formar = .4 + k * .8; }, ease.inOut);
   await esperar(2500);
-  ui.final({ titulo: carta.t, texto: carta.m, firma: carta.de ? `${carta.o} — ${carta.de}` : carta.o, emoji: '🏮', crearUrl: opciones.crearUrl, alRepetir: opciones.repetir });
+  ui.final({ titulo: carta.t, texto: carta.m, firma: carta.de ? `${carta.o} — ${carta.de}` : carta.o, emoji: '🏮', variante: 'linternas', crearUrl: opciones.crearUrl, alRepetir: opciones.repetir });
   motor.alTocar = () => sonar.campana();
 }

@@ -485,7 +485,7 @@ export async function universo(motor, ui, carta, opciones) {
     ui.final({
       titulo: carta.t, texto: carta.m,
       firma: carta.de ? `${carta.o} — ${carta.de}` : carta.o,
-      gif: opciones.gif, crearUrl: opciones.crearUrl, alRepetir: opciones.repetir
+      gif: opciones.gif, variante: 'universo', crearUrl: opciones.crearUrl, alRepetir: opciones.repetir
     });
     setTimeout(() => clearInterval(fuegosInt), 20000);
     let latir = true;

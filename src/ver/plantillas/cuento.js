@@ -205,8 +205,9 @@ export default async function cuento(motor, ui, carta, opciones) {
 
   const nomPara = carta.para || (pt ? 'Você' : 'Tú');
   const nomDe = carta.de || (pt ? 'Eu' : 'Yo');
-  const ella = personaje(nomPara, tema.a, '#5a2e1a', '#ffd9bd', true);
-  const el = personaje(nomDe, tema.b, '#2a1a12', '#f3c7a0', false);
+  // mujer u hombre (si no lo eligieron: quien recibe con cabello largo, quien envía con corto)
+  const ella = personaje(nomPara, tema.a, '#5a2e1a', '#ffd9bd', carta.gp !== 'm');
+  const el = personaje(nomDe, tema.b, '#2a1a12', '#f3c7a0', carta.gd === 'f');
   el.scale.setScalar(1.06);
   [ella, el].forEach(p => { p.position.y = SUELO; p.visible = false; libro.add(p); });
 
@@ -440,7 +441,11 @@ export default async function cuento(motor, ui, carta, opciones) {
   const lejos = () => ctx.vertical() ? 15.5 : 9.5;
   const vistaEscena = () => new THREE.Vector3(0, lejos() * .55, lejos());
   cam.position.set(0, 16, 12); ctx.mirar.set(0, 0, 0);
-  const tapa = hojaGiratoria(portada, hoja(g => { g.textAlign = 'center'; g.fillStyle = tema.a; g.font = 'italic 34px Georgia, serif'; g.fillText(pt ? 'Era uma vez…' : 'Había una vez…', 256, 331); }), .07, new THREE.MeshStandardMaterial({ map: portada, roughness: .5 }));
+  const tapa = hojaGiratoria(portada, hoja(g => { g.textAlign = 'center'; g.fillStyle = tema.a; g.font = 'italic 34px Georgia, serif'; g.fillText(pt ? 'Era uma vez…' : 'Había una vez…', 256, 250);
+    const quien = (gn, nom) => pt ? (gn === 'f' ? `uma garota chamada ${nom}` : gn === 'm' ? `um garoto chamado ${nom}` : nom) : (gn === 'f' ? `una chica llamada ${nom}` : gn === 'm' ? `un chico llamado ${nom}` : nom);
+    g.fillStyle = '#5a3a1e'; g.font = '26px Georgia, serif';
+    const frase = carta.para ? (pt ? `${quien(carta.gp, carta.para)} e ${quien(carta.gd, carta.de || 'alguém especial')}…` : `${quien(carta.gp, carta.para)} y ${quien(carta.gd, carta.de || 'alguien especial')}…`) : '';
+    partirTexto(g, frase, 400).slice(0, 4).forEach((l, k) => g.fillText(l, 256, 320 + k * 36)); }), .07, new THREE.MeshStandardMaterial({ map: portada, roughness: .5 }));
   await volar(ctx, new THREE.Vector3(0, lejos() * .8, lejos() * .75), new THREE.Vector3(0, .4, 0), 3, ease.outQuint);
   ui.pista('📚 ' + (pt ? 'Toque no livro para começar o conto' : 'Toca el libro para empezar el cuento'));
   if (!prueba) await new Promise(r => { motor.alTocar = () => { motor.alTocar = null; r(); }; });
@@ -489,5 +494,5 @@ export default async function cuento(motor, ui, carta, opciones) {
   sonar.campana();
   ctx.fuegos.explotar(new THREE.Vector3(0, 2.5, 0), tema.a, 260, 5);
   await volar(ctx, new THREE.Vector3(0, 4.5, lejos() + 4), new THREE.Vector3(0, 3.5, 0), 2);
-  await finalNombre(ctx, ui, carta, opciones, { centro: new THREE.Vector3(0, 3.5, 0), dist: lejos() + 4, colores: [tema.a, '#ffd9a0', '#ffffff', tema.b] });
+  await finalNombre(ctx, ui, carta, opciones, { forma: 'infinito', centro: new THREE.Vector3(0, 3.5, 0), dist: lejos() + 4, colores: [tema.a, '#ffd9a0', '#ffffff', tema.b] });
 }

@@ -194,3 +194,70 @@ export function detectarCalidad() {
   if (nucleos <= 4 && memoria <= 3) nivel = 0;
   return { nivel, movil, dpr: Math.min(devicePixelRatio || 1, [1.25, 1.6, 2][nivel]), bloom: nivel > 0, mult: [0.45, 0.7, 1][nivel] };
 }
+
+// ---------- formas para los finales (cada plantilla tiene la suya) ----------
+// rellena n puntos dentro de una figura definida en el cuadro [-1,1] (dentro(x,y) → 0 fuera, >0 dentro; borde cerca de 0)
+function muestrear(n, escala, dentro, caja = [-1.1, 1.1, -1.1, 1.1]) {
+  const out = new Float32Array(n * 3);
+  let i = 0, intentos = 0;
+  while (i < n && intentos < n * 400) {
+    intentos++;
+    const x = rand(caja[0], caja[1]), y = rand(caja[2], caja[3]);
+    const d = dentro(x, y);
+    if (!(d > 0)) continue;
+    if (d > .08 && Math.random() < .45) continue; // más densidad en el borde
+    out[i * 3] = x * escala; out[i * 3 + 1] = y * escala; out[i * 3 + 2] = (Math.random() - .5) * .35 * escala * Math.min(1, d * 4);
+    i++;
+  }
+  for (; i < n; i++) { out[i * 3] = rand(-1, 1) * escala; out[i * 3 + 1] = rand(-1, 1) * escala; }
+  return out;
+}
+function enPoligono(x, y, pts) {
+  let c = false, dmin = 9;
+  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+    const [xi, yi] = pts[i], [xj, yj] = pts[j];
+    if (((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / (yj - yi) + xi)) c = !c;
+    const dx = xj - xi, dy = yj - yi, t = Math.max(0, Math.min(1, ((x - xi) * dx + (y - yi) * dy) / (dx * dx + dy * dy)));
+    dmin = Math.min(dmin, Math.hypot(x - xi - t * dx, y - yi - t * dy));
+  }
+  return c ? dmin : 0;
+}
+const enRect = (x, y, x0, x1, y0, y1) => (x > x0 && x < x1 && y > y0 && y < y1) ? Math.min(x - x0, x1 - x, y - y0, y1 - y) : 0;
+const enCirculo = (x, y, cx, cy, r) => Math.max(0, r - Math.hypot(x - cx, y - cy));
+const enLinea = (x, y, x0, y0, x1, y1, g) => { const dx = x1 - x0, dy = y1 - y0, t = Math.max(0, Math.min(1, ((x - x0) * dx + (y - y0) * dy) / (dx * dx + dy * dy))); return Math.max(0, g - Math.hypot(x - x0 - t * dx, y - y0 - t * dy)); };
+
+const ESTRELLA = Array.from({ length: 10 }, (_, i) => { const a = Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? .42 : 1; return [Math.cos(a) * r, Math.sin(a) * r - .08]; });
+export const FORMAS = {
+  corazon: (n, e) => puntosCorazon(n, e),
+  estrella: (n, e) => muestrear(n, e, (x, y) => enPoligono(x, y, ESTRELLA)),
+  regalo: (n, e) => muestrear(n, e, (x, y) => Math.max(
+    enRect(x, y, -.8, .8, -1, .35), enRect(x, y, -.9, .9, .35, .6),
+    enCirculo(x, y, -.28, .78, .22) - (enCirculo(x, y, -.28, .78, .1) > 0 ? 1 : 0),
+    enCirculo(x, y, .28, .78, .22) - (enCirculo(x, y, .28, .78, .1) > 0 ? 1 : 0))),
+  globos: (n, e) => muestrear(n, e, (x, y) => Math.max(
+    enCirculo(x, y, -.55, .42, .36), enCirculo(x, y, 0, .62, .4), enCirculo(x, y, .55, .38, .34),
+    enLinea(x, y, -.55, .06, 0, -1, .025), enLinea(x, y, 0, .22, 0, -1, .025), enLinea(x, y, .55, .04, 0, -1, .025))),
+  pastel: (n, e) => muestrear(n, e, (x, y) => Math.max(
+    enRect(x, y, -.9, .9, -1, -.3), enRect(x, y, -.6, .6, -.3, .2),
+    enRect(x, y, -.33, -.25, .2, .55), enRect(x, y, -.04, .04, .2, .6), enRect(x, y, .25, .33, .2, .55),
+    enCirculo(x, y, -.29, .66, .08), enCirculo(x, y, 0, .72, .09), enCirculo(x, y, .29, .66, .08))),
+  libro: (n, e) => muestrear(n, e, (x, y) => {
+    const ax = Math.abs(x);
+    if (ax > 1 || ax < .04) return 0;
+    const c = Math.sin(Math.PI * ax) * .18, abajo = -.62 + c, arriba = .52 + c;
+    if (y < abajo || y > arriba) return 0;
+    return Math.min(y - abajo, arriba - y, 1 - ax, ax - .04);
+  }),
+  ola: (n, e) => muestrear(n, e, (x, y) => Math.max(
+    enCirculo(x, y, .45, .55, .3),
+    ...[-.05, -.45, -.85].map((o, k) => Math.max(0, .09 - Math.abs(y - (o + Math.sin(x * 4 + k) * .12)))))),
+  flor: (n, e) => muestrear(n, e, (x, y) => {
+    const yy = y - .25, r = Math.hypot(x, yy), a = Math.atan2(yy, x);
+    return Math.max(Math.max(0, .72 * Math.abs(Math.cos(2.5 * a)) + .08 - r), enCirculo(x, y, 0, .25, .17), enLinea(x, y, 0, -.4, 0, -1.05, .035), enCirculo(x, y, .2, -.72, .12) * (y < -.6 ? 1 : 0));
+  }),
+  infinito: (n, e) => muestrear(n, e, (x, y) => {
+    let d = 9;
+    for (let k = 0; k < 120; k++) { const t = k / 120 * Math.PI * 2, s = 1 + Math.sin(t) ** 2; d = Math.min(d, Math.hypot(x - Math.cos(t) / s, y - Math.sin(t) * Math.cos(t) / s * 1.2)); }
+    return Math.max(0, .13 - d);
+  })
+};

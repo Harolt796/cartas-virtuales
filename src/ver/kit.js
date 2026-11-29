@@ -1,6 +1,6 @@
 // Base común para todas las plantillas: escena, cámara con parallax, toques, final con partículas
 import * as THREE from 'three';
-import { anim, ease, esperar, rand, texturaBrillo, texturaNebulosa, puntosCorazon, puntosTexto, puntosEsfera } from './util.js';
+import { anim, ease, esperar, rand, texturaBrillo, texturaNebulosa, puntosCorazon, puntosTexto, puntosEsfera, FORMAS } from './util.js';
 import { NubeParticulas, Fuegos, crearEstrellas } from './particulas.js';
 import { sonar } from './sonido.js';
 
@@ -125,8 +125,22 @@ export function volar(ctx, pos, mirar, dur = 2, curva = ease.inOut) {
 
 // ---------- final común: corazón → nombre → corazón + panel ----------
 export async function finalNombre(ctx, ui, carta, opciones, {
-  centro = new THREE.Vector3(), dist = 22, colores = null, inicio = null, gif = false, fuegos = true, alto = 1
+  centro = new THREE.Vector3(), dist = 22, colores = null, inicio = null, gif = false, fuegos = true, alto = 1, forma = 'corazon', titulo = null
 } = {}) {
+  // cada plantilla tiene su propio final: figura, movimiento y fuegos distintos
+  const ESTILOS_FIN = {
+    corazon: { latido: true, fuegos: 'aleatorio', mov: (o, t) => o.scale.setScalar(1 + Math.pow(Math.max(0, Math.sin(t * 3.2)), 8) * .06) },
+    estrella: { giro: true, fuegos: 'anillo', mov: (o, t) => { o.rotation.z = Math.sin(t * .6) * .12; o.scale.setScalar(1 + Math.sin(t * 2) * .03); } },
+    regalo: { salto: true, fuegos: 'fuente', mov: (o, t) => { o.position.y = o.userData.y0 + Math.abs(Math.sin(t * 2.2)) * .25; } },
+    globos: { flota: true, fuegos: 'chispas', mov: (o, t) => { o.position.y = o.userData.y0 + Math.sin(t * 1.3) * .3; o.rotation.z = Math.sin(t * .9) * .05; } },
+    pastel: { vela: true, fuegos: 'fuente', mov: (o, t) => { o.scale.set(1 + Math.sin(t * 9) * .01, 1 + Math.sin(t * 7) * .015, 1); } },
+    libro: { hoja: true, fuegos: 'lluvia', mov: (o, t) => { o.scale.x = .92 + Math.abs(Math.cos(t * .8)) * .08; } },
+    ola: { ola: true, fuegos: 'lluvia', mov: (o, t) => { o.position.x = o.userData.x0 + Math.sin(t * .9) * .25; o.rotation.z = Math.sin(t * 1.1) * .04; } },
+    flor: { giro: true, fuegos: 'chispas', mov: (o, t) => { o.rotation.z = t * .15; } },
+    infinito: { giro: true, fuegos: 'anillo', mov: (o, t) => { o.rotation.y = Math.sin(t * .7) * .35; } }
+  };
+  const ESTILO = ESTILOS_FIN[forma] || ESTILOS_FIN.corazon;
+  const figura = (FORMAS[forma] || FORMAS.corazon);
   const { escena, motor, cam } = ctx;
   const tema = carta.tema;
   const n = Math.round(11000 * Math.max(.5, motor.q.mult));
@@ -138,36 +152,53 @@ export async function finalNombre(ctx, ui, carta, opciones, {
   const vis = ctx.visible(dist);
   const escCor = Math.min(7, vis.hw * .8, vis.hh * .7) * alto;
   sonar.whoosh();
-  await nube.formar(puntosCorazon(n, escCor), 3.2);
-  for (let b = 0; b < 2; b++) {
+  await nube.formar(figura(n, escCor), 3.2);
+  nube.obj.userData.y0 = nube.obj.position.y; nube.obj.userData.x0 = nube.obj.position.x;
+  if (ESTILO.latido) for (let b = 0; b < 2; b++) {
     sonar.pop();
     await anim(.18, k => nube.obj.scale.setScalar(1 + k * .1), ease.out);
     await anim(.35, k => nube.obj.scale.setScalar(1.1 - k * .1), ease.inOut);
-  }
+  } else if (ESTILO.giro) { sonar.brillo(); await anim(1.4, k => { nube.obj.rotation.y = k * Math.PI * 2; }, ease.inOut); }
+  else if (ESTILO.salto) { for (let b = 0; b < 3; b++) { sonar.pop(); await anim(.4, k => { nube.obj.position.y = nube.obj.userData.y0 + Math.sin(k * Math.PI) * .8; }); } }
+  else { const quitarMov = ctx.agregar((dt, t) => ESTILO.mov(nube.obj, t)); await esperar(1600); quitarMov(); nube.obj.position.y = nube.obj.userData.y0; nube.obj.position.x = nube.obj.userData.x0; nube.obj.rotation.set(0, 0, 0); nube.obj.scale.setScalar(1); }
   await esperar(400);
   const nombre = carta.para || carta.t;
   sonar.brillo();
   await nube.formar(puntosTexto(nombre, n, Math.min(vis.hw * 1.7, 24), '400 180px "Great Vibes", Georgia, serif'), 3);
   let intervalo = null;
   if (fuegos) {
+    const cols = [tema.a, tema.b, tema.c, '#ffffff'];
+    let paso = 0;
     intervalo = setInterval(() => {
-      ctx.fuegos.explotar(centro.clone().add(new THREE.Vector3(rand(-vis.hw, vis.hw), rand(-2, vis.hh * .8), rand(-6, 0))), [tema.a, tema.b, tema.c, '#ffffff'][Math.floor(rand(0, 4))], 160, rand(6, 9));
-    }, 800);
+      paso++;
+      const col = cols[paso % 4];
+      if (ESTILO.fuegos === 'anillo') { // fuegos alrededor de la figura, en círculo
+        const a = paso * 1.1; ctx.fuegos.explotar(centro.clone().add(new THREE.Vector3(Math.cos(a) * vis.hw * .75, Math.sin(a) * vis.hh * .6, -2)), col, 140, 6);
+      } else if (ESTILO.fuegos === 'fuente') { // fuentes que suben desde abajo a los lados
+        [-1, 1].forEach(s => ctx.fuegos.explotar(centro.clone().add(new THREE.Vector3(s * vis.hw * .7, -vis.hh * .7, -1)), cols[(paso + (s > 0)) % 4], 90, 10));
+      } else if (ESTILO.fuegos === 'lluvia') { // destellos que caen desde arriba
+        ctx.fuegos.explotar(centro.clone().add(new THREE.Vector3(rand(-vis.hw, vis.hw), vis.hh * .9, -3)), col, 70, 2.5);
+        ctx.fuegos.explotar(centro.clone().add(new THREE.Vector3(rand(-vis.hw, vis.hw), vis.hh * .8, -3)), cols[(paso + 1) % 4], 70, 2.5);
+      } else if (ESTILO.fuegos === 'chispas') { // muchas chispas pequeñas
+        for (let k = 0; k < 3; k++) ctx.fuegos.explotar(centro.clone().add(new THREE.Vector3(rand(-vis.hw, vis.hw), rand(-vis.hh * .6, vis.hh * .8), rand(-5, 0))), cols[(paso + k) % 4], 40, 3);
+      } else ctx.fuegos.explotar(centro.clone().add(new THREE.Vector3(rand(-vis.hw, vis.hw), rand(-2, vis.hh * .8), rand(-6, 0))), col, 160, rand(6, 9));
+    }, ESTILO.fuegos === 'chispas' ? 500 : 800);
     setTimeout(() => clearInterval(intervalo), 16000);
   }
   await esperar(2800);
-  const cor = puntosCorazon(n, escCor * .5);
+  const cor = figura(n, escCor * .5);
   const sube = vis.hh * (ctx.vertical() ? .55 : .5);
   for (let i = 1; i < cor.length; i += 3) cor[i] += sube;
   nube.formar(cor, 2.4);
   await esperar(800);
   ui.final({
-    titulo: carta.t, texto: carta.m,
+    titulo: titulo || carta.t, texto: carta.m,
     firma: carta.de ? `${carta.o} — ${carta.de}` : carta.o,
-    gif: gif ? opciones.gif : null, emoji: tema.emoji,
+    gif: gif ? opciones.gif : null, emoji: tema.emoji, variante: carta.p,
     crearUrl: opciones.crearUrl, alRepetir: opciones.repetir
   });
-  ctx.agregar((dt, t) => { nube.obj.scale.setScalar(1 + Math.pow(Math.max(0, Math.sin(t * 3.2)), 8) * .06); });
+  nube.obj.userData.y0 = nube.obj.position.y; nube.obj.userData.x0 = nube.obj.position.x;
+  ctx.agregar((dt, t) => ESTILO.mov(nube.obj, t));
   motor.alTocar = ray => {
     const p = ray.ray.at(dist, new THREE.Vector3());
     ctx.fuegos.explotar(p, [tema.a, tema.b, tema.c][Math.floor(rand(0, 3))], 200, 7);

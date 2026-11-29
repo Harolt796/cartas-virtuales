@@ -79,7 +79,6 @@ export class Motor {
     this._muestras = []; this._bajado = false;
     this._ultimo = performance.now();
     this.renderer.setAnimationLoop(() => this.bucle());
-    window.__motor = this;
   }
 
   usarEscena(escena, camara) {
@@ -90,7 +89,14 @@ export class Motor {
 
   redimensionar() {
     const w = innerWidth, h = innerHeight;
-    this.camara.aspect = w / h;
+    const c = this.camara, asp = w / h;
+    // las escenas están pensadas para celular (9:16) y PC (3:2). Si la pantalla es más angosta
+    // (celulares muy altos, tablets, ventanas cuadradas) se abre el lente para que nada quede afuera.
+    if (c.userData.fovBase == null) c.userData.fovBase = c.fov;
+    const ref = asp < 1 ? .5625 : 1.5;
+    const f0 = c.userData.fovBase;
+    c.fov = asp < ref ? THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(f0 / 2)) * Math.min(1.6, ref / asp))) : f0;
+    this.camara.aspect = asp;
     this.camara.updateProjectionMatrix();
     this.renderer.setSize(w, h);
     this.composer.setSize(w, h);
