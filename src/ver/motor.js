@@ -4,6 +4,20 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+
+// Limpia píxeles inválidos (NaN / infinito). En algunas tarjetas gráficas reales un solo
+// píxel así se esparce con el brillo (bloom) y deja toda la pantalla negra.
+const Limpieza = {
+  uniforms: { tDiffuse: { value: null } },
+  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: `uniform sampler2D tDiffuse; varying vec2 vUv;
+    void main(){
+      vec4 c = texture2D(tDiffuse, vUv);
+      if (any(isnan(c)) || any(isinf(c))) c = vec4(0.0, 0.0, 0.0, 1.0);
+      gl_FragColor = clamp(c, 0.0, 32.0);
+    }`
+};
 import { actualizarTweens, detectarCalidad } from './util.js';
 
 export class Motor {
@@ -27,6 +41,7 @@ export class Motor {
     this.composer = new EffectComposer(this.renderer);
     this.pasoRender = new RenderPass(this.escena, this.camara);
     this.composer.addPass(this.pasoRender);
+    this.composer.addPass(new ShaderPass(Limpieza));
     this.bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.45, 0.45, 0.6);
     this.bloom.enabled = this.q.bloom;
     this.composer.addPass(this.bloom);
