@@ -1,41 +1,58 @@
-# 💌 Cartas Virtuales · Akinori796
+# 💌 Cartas Virtuales 2.0 · Akinori796
 
-Sitio para crear **cartas virtuales animadas** y compartirlas con un link (WhatsApp, QR o copiar).
-Junta y mejora los proyectos anteriores **Regalo** y **Día del Amor y la Amistad**.
+Generador de **cartas virtuales en 3D** que se comparten con un link (WhatsApp, QR o imagen para historias).
+Reemplaza y mejora los proyectos **Regalo** y **Día del Amor y la Amistad**.
 
-## Cómo funciona
-1. La persona elige una plantilla, escribe los nombres y los mensajes, y elige la música.
-2. La página arma un link. **Todo el contenido va dentro del link** (después del `#`, comprimido),
-   así que no hay base de datos ni servidor que guarde nada.
-3. Quien abre el link ve la carta con sus textos.
+## La experiencia
+1. **Sobre 3D**: llega volando entre estrellas, con el nombre de quien la recibe y la inicial de quien la envía en un **sello de cera**. Al tocarlo, el sello se rompe, la solapa se abre y sale la carta.
+2. **Plantilla elegida**:
+   - **🌌 Universo Mágico**: viaje por una galaxia de partículas con 5 paradas. Cada una tiene un mini desafío (orbe, corazones, estrellas, constelación y cargar energía) y un recuerdo en una carta flotante. Final: miles de partículas forman un corazón y después **el nombre de la persona**, con fuegos artificiales.
+   - **🌻 Flores Amarillas**: jardín de girasoles 3D que crecen, luciérnagas y 4 planetas con mensajes. Final: un girasol gigante, lluvia de pétalos y el nombre en luciérnagas.
+3. **Ocasiones con textos listos**: Amor, Amistad, Cumpleaños, Aniversario, Gracias y Perdón (en español y portugués).
 
-## Plantillas
-| Carpeta | Plantilla | Origen |
-|---|---|---|
-| `public/universo/` | **Universo Mágico**: juego 3D de 5 niveles (Three.js) que termina en un corazón de estrellas | repo `Regalo` (sin las fotos; con el GIF y la música) |
-| `public/flores/` | **Flores Amarillas**: planetas que giran, cada uno con un mensaje | repo `Dia-amor-y-amistad` |
+## Cómo funciona por dentro
+- Todo el contenido va **dentro del link** (después del `#`, comprimido). No hay base de datos ni servidor que guarde nada.
+- Los textos que no cambian respecto al ejemplo no se guardan en el link, así queda corto.
+- Calidad automática: en celulares baja la cantidad de partículas, y si va lento reduce la resolución y el brillo solo.
 
 ## Estructura
 ```
-public/
-├── index.html          ← página para crear la carta
+public/                 ← lo que se publica (Cloudflare Pages)
+├── index.html          ← página para crear (paso a paso)
 ├── css/creador.css
-├── js/carta.js         ← guardar/leer la carta en el link, textos por defecto, idiomas
-├── js/creador.js       ← formulario, vista previa, compartir, QR
-├── js/qrcode.js        ← librería de QR (qrcode-generator, licencia MIT)
-├── universo/           ← plantilla Universo Mágico
-├── flores/             ← plantilla Flores Amarillas
-├── assets/             ← GIF, músicas, logo, imagen para compartir (og.jpg)
-└── _headers            ← cabeceras de seguridad para Cloudflare Pages
+├── js/carta.js         ← datos compartidos: link, ocasiones, textos es/pt
+├── js/creador.js       ← pasos, vista previa, compartir, QR, imagen para historias
+├── js/qrcode.js        ← librería de QR (MIT)
+├── ver/                ← visor de la carta
+│   ├── index.html
+│   ├── ver.css
+│   └── app.js          ← generado por `npm run build` (no editar a mano)
+└── assets/             ← GIF, músicas, logos, og.jpg
+src/ver/                ← código del visor 3D (Three.js)
+├── main.js             ← arranque
+├── motor.js            ← renderizador, brillo, calidad, toques
+├── sobre.js            ← cinemática del sobre
+├── universo.js         ← plantilla Universo Mágico
+├── flores.js           ← plantilla Flores Amarillas
+├── particulas.js       ← partículas que cambian de forma, fuegos, estrellas
+├── ui.js               ← textos en pantalla, mensajes, final, música
+└── util.js             ← animaciones y formas
 ```
 
-## Agregar o cambiar textos por defecto
-En `public/js/carta.js`, objeto `DEFECTO` (español `es` y portugués `pt`).
+## Desarrollo
+```bash
+npm install
+npm run build    # compila src/ver → public/ver/app.js
+npm run dev      # compila al guardar
+npm run serve    # http://localhost:8000
+```
+Después de cambiar algo en `src/ver/`, ejecuta `npm run build` y sube también `public/ver/app.js`.
 
 ## Publicar en Cloudflare Pages
 - **Framework preset:** None
-- **Build command:** (vacío)
+- **Build command:** (vacío, `app.js` ya va compilado en el repo)
 - **Build output directory:** `public`
 - Dominio sugerido: `cartas.akinori796.com.br`
 
-Para probar en tu PC: `python -m http.server 8000 -d public` y abre http://localhost:8000
+## Agregar una ocasión
+En `public/js/carta.js`: agregar la clave en `OCASIONES`, sus colores en `TEMAS` y los textos en `T.es` y `T.pt`.

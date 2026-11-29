@@ -4,13 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#0b0716">
-  <title>Cartas Virtuales 💌 · Crea una carta animada gratis</title>
-  <meta name="description" content="Crea gratis una carta virtual animada en 3D: escribe tu mensaje, elige la música y compártela por WhatsApp con un link o un código QR.">
-  <meta property="og:title" content="Cartas Virtuales 💌">
-  <meta property="og:description" content="Crea gratis una carta animada en 3D y compártela con un link.">
+  <title>Cartas Virtuales 💌 · Crea una carta 3D gratis</title>
+  <meta name="description" content="Crea gratis una carta virtual en 3D: un sobre con sello de cera, un universo de recuerdos o un jardín de girasoles. Compártela por WhatsApp con un link o un código QR.">
+  <meta property="og:title" content="Cartas Virtuales 💌 · Crea una carta 3D gratis">
+  <meta property="og:description" content="Un sobre 3D, tu mensaje y su nombre en estrellas. Compártela con un link.">
   <meta property="og:image" content="https://cartas.akinori796.com.br/assets/og.jpg">
   <meta property="og:url" content="https://cartas.akinori796.com.br/">
   <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="assets/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -22,7 +23,7 @@
 
   <header class="top">
     <a class="marca" href="./">💌 <span data-i18n="marca">Cartas Virtuales</span></a>
-    <div class="idioma" role="group" aria-label="Idioma">
+    <div class="idioma" role="group" aria-label="Idioma / Idioma">
       <button type="button" data-lang="es" aria-pressed="true">ES</button>
       <button type="button" data-lang="pt" aria-pressed="false">PT</button>
     </div>
@@ -30,24 +31,35 @@
 
   <main>
     <section class="hero">
-      <h1><span data-i18n="hero.a">Crea una carta</span> <em data-i18n="hero.b">que se abre como magia</em></h1>
-      <p data-i18n="hero.p">Escribe tu mensaje, elige un universo y la música. Te damos un link para enviarla por WhatsApp. Gratis y sin registrarte.</p>
+      <h1><span data-i18n="hero.a">Una carta que se abre</span> <em data-i18n="hero.b">como magia</em></h1>
+      <p data-i18n="hero.p">Un sobre 3D con sello de cera, tus recuerdos y su nombre escrito con estrellas. Gratis, sin registrarte, lista en 2 minutos.</p>
+      <a class="btn sec chico" href="ver/" target="_blank" rel="noopener" data-i18n="hero.demo">▶ Ver una carta de ejemplo</a>
     </section>
 
     <div class="layout">
       <form id="form" class="panel" autocomplete="off" novalidate>
-        <!-- PASO 1 -->
-        <fieldset class="paso">
-          <legend><span class="num">1</span> <span data-i18n="p1">Elige tu carta</span></legend>
+        <ol class="pasos" aria-label="Pasos">
+          <li><button type="button" data-ir="0"><b>1</b><span data-i18n="s0">Carta</span></button></li>
+          <li><button type="button" data-ir="1"><b>2</b><span data-i18n="s1">Ocasión</span></button></li>
+          <li><button type="button" data-ir="2"><b>3</b><span data-i18n="s2">Nombres</span></button></li>
+          <li><button type="button" data-ir="3"><b>4</b><span data-i18n="s3">Mensajes</span></button></li>
+          <li><button type="button" data-ir="4"><b>5</b><span data-i18n="s4">Música</span></button></li>
+        </ol>
+
+        <!-- 1 · plantilla -->
+        <section class="paso" data-paso="0">
+          <h2 data-i18n="p0.h">Elige tu carta</h2>
+          <p class="sub" data-i18n="p0.p">Las dos empiezan con el sobre 3D y el sello de cera.</p>
           <div class="plantillas">
             <label class="tarjeta" data-plantilla="universo">
               <input type="radio" name="p" value="universo" checked>
               <div class="tarjeta-3d">
                 <div class="cara cara-universo">
-                  <img src="assets/baile.gif" alt="" loading="lazy">
+                  <div class="galaxia" aria-hidden="true"></div>
+                  <div class="cara-icono" aria-hidden="true">💫</div>
                   <div class="cara-txt">
                     <strong data-i18n="pl.u">Universo Mágico</strong>
-                    <small data-i18n="pl.u.d">Un juego de 5 niveles que termina en un corazón de estrellas</small>
+                    <small data-i18n="pl.u.d">Un viaje por la galaxia con 5 recuerdos, mini juegos y su nombre en estrellas.</small>
                   </div>
                 </div>
                 <div class="brillo"></div>
@@ -57,115 +69,136 @@
               <input type="radio" name="p" value="flores">
               <div class="tarjeta-3d">
                 <div class="cara cara-flores">
-                  <div class="flores-deco" aria-hidden="true">🌻<span>🪐</span>🌼</div>
+                  <div class="cara-icono" aria-hidden="true">🌻</div>
+                  <div class="girasoles" aria-hidden="true"><span>🌻</span><span>🌻</span><span>🌻</span></div>
                   <div class="cara-txt">
                     <strong data-i18n="pl.f">Flores Amarillas</strong>
-                    <small data-i18n="pl.f.d">Planetas que giran, cada uno con un mensaje escondido</small>
+                    <small data-i18n="pl.f.d">Un jardín de girasoles que crece y 4 planetas con mensajes escondidos.</small>
                   </div>
                 </div>
                 <div class="brillo"></div>
               </div>
             </label>
           </div>
-        </fieldset>
+        </section>
 
-        <!-- PASO 2 -->
-        <fieldset class="paso">
-          <legend><span class="num">2</span> <span data-i18n="p2">Escribe tu mensaje</span></legend>
-          <div class="fila">
-            <label class="campo">
-              <span data-i18n="f.para">Para (quien la recibe)</span>
-              <input name="para" maxlength="40" data-ph="ph.para" placeholder="Ej: María">
-            </label>
-            <label class="campo">
-              <span data-i18n="f.de">De (tu nombre)</span>
-              <input name="de" maxlength="40" data-ph="ph.de" placeholder="Ej: Juan">
-            </label>
-          </div>
+        <!-- 2 · ocasión -->
+        <section class="paso" data-paso="1" hidden>
+          <h2 data-i18n="p1.h">¿Para qué ocasión?</h2>
+          <p class="sub" data-i18n="p1.p">Te damos los textos listos. Después puedes cambiarlos.</p>
+          <div class="ocasiones" id="ocasiones"></div>
+        </section>
+
+        <!-- 3 · nombres -->
+        <section class="paso" data-paso="2" hidden>
+          <h2 data-i18n="p2.h">¿Para quién es?</h2>
+          <p class="sub" data-i18n="p2.p">Su nombre aparece en el sobre y al final se escribe con estrellas.</p>
+          <label class="campo">
+            <span data-i18n="f.para">Para (quien la recibe)</span>
+            <input name="para" maxlength="40" data-ph="ph.para" placeholder="Ej: María" enterkeyhint="next">
+          </label>
+          <label class="campo">
+            <span data-i18n="f.de">De (tu nombre)</span>
+            <input name="de" maxlength="40" data-ph="ph.de" placeholder="Ej: Juan" enterkeyhint="next">
+            <small class="ayuda" data-i18n="f.de.a">Tu inicial va en el sello de cera.</small>
+          </label>
+          <label class="campo">
+            <span data-i18n="f.l">Idioma de la carta</span>
+            <select name="l">
+              <option value="es">Español</option>
+              <option value="pt">Português</option>
+            </select>
+          </label>
+        </section>
+
+        <!-- 4 · mensajes -->
+        <section class="paso" data-paso="3" hidden>
+          <h2 data-i18n="p3.h">Escribe tus mensajes</h2>
+          <p class="sub" data-i18n="p3.p">Lo que dejes vacío usa el texto de ejemplo (en gris).</p>
+          <button type="button" class="btn sec chico" id="btn-ejemplo" data-i18n="b.ejemplo">✍️ Copiar el ejemplo para editarlo</button>
           <label class="campo">
             <span id="lbl-t">Título</span>
             <input name="t" maxlength="40">
           </label>
           <label class="campo">
-            <span id="lbl-m">Mensaje principal</span>
+            <span id="lbl-m">Mensaje</span>
             <textarea name="m" maxlength="400" rows="3"></textarea>
             <small class="contador" data-for="m"></small>
           </label>
           <label class="campo">
-            <span id="lbl-o">Frase</span>
+            <span id="lbl-o">Firma</span>
             <input name="o" maxlength="80">
           </label>
+          <h3 id="lbl-h">Recuerdos</h3>
+          <div id="lista-h"></div>
+        </section>
 
-          <details class="extras" open>
-            <summary id="lbl-h">Los mensajes de cada nivel</summary>
-            <p class="ayuda" data-i18n="h.ayuda">Si dejas un campo vacío, se usa el texto de ejemplo que ves en gris.</p>
-            <div id="lista-h"></div>
-          </details>
-        </fieldset>
-
-        <!-- PASO 3 -->
-        <fieldset class="paso">
-          <legend><span class="num">3</span> <span data-i18n="p3">Música e idioma</span></legend>
-          <div class="fila">
-            <label class="campo">
-              <span data-i18n="f.a">Música</span>
-              <select name="a">
-                <option value="universo" data-i18n="a.u">Música del Universo</option>
-                <option value="flores" data-i18n="a.f">Música de las Flores</option>
-                <option value="no" data-i18n="a.no">Sin música</option>
-              </select>
-            </label>
-            <label class="campo">
-              <span data-i18n="f.l">Idioma de la carta</span>
-              <select name="l">
-                <option value="es">Español</option>
-                <option value="pt">Português</option>
-              </select>
-            </label>
+        <!-- 5 · música -->
+        <section class="paso" data-paso="4" hidden>
+          <h2 data-i18n="p4.h">Elige la música</h2>
+          <p class="sub" data-i18n="p4.p">Empieza suave cuando se rompe el sello.</p>
+          <div class="musicas">
+            <label class="musica"><input type="radio" name="a" value="universo"><span class="m-ico">🌌</span><span class="m-txt" data-i18n="a.u">Música del Universo</span><button type="button" class="m-play" data-src="assets/musica-universo.mp3" aria-label="▶">▶</button></label>
+            <label class="musica"><input type="radio" name="a" value="flores"><span class="m-ico">🌻</span><span class="m-txt" data-i18n="a.f">Música de las Flores</span><button type="button" class="m-play" data-src="assets/musica-flores.mp3" aria-label="▶">▶</button></label>
+            <label class="musica"><input type="radio" name="a" value="no"><span class="m-ico">🔇</span><span class="m-txt" data-i18n="a.no">Sin música</span></label>
           </div>
-        </fieldset>
+        </section>
 
-        <div class="acciones">
-          <button type="button" id="btn-vista" class="btn sec" data-i18n="b.vista">👀 Vista previa</button>
-          <button type="submit" class="btn pri" data-i18n="b.crear">💌 Crear mi carta</button>
+        <!-- listo -->
+        <section class="paso listo" data-paso="5" hidden>
+          <div class="confeti" aria-hidden="true">🎉</div>
+          <h2 data-i18n="r.h">¡Tu carta está lista!</h2>
+          <p class="sub" data-i18n="r.p">Envía este link. La carta viaja dentro del link: no guardamos nada en ningún servidor.</p>
+          <div class="link-box">
+            <input id="link" readonly aria-label="Link">
+            <button type="button" id="btn-copiar" class="btn pri chico" data-i18n="r.copiar">Copiar</button>
+          </div>
+          <div class="compartir">
+            <a id="btn-wa" class="btn wa" target="_blank" rel="noopener">WhatsApp</a>
+            <button type="button" id="btn-share" class="btn sec" data-i18n="r.share" hidden>Compartir…</button>
+            <a id="btn-abrir" class="btn sec" target="_blank" rel="noopener" data-i18n="r.abrir">Abrir carta ↗</a>
+          </div>
+          <div class="extras">
+            <div class="qr-box">
+              <div id="qr"></div>
+              <a id="btn-qr" class="btn sec chico" download="carta-qr.png" data-i18n="r.qr">⬇ QR</a>
+            </div>
+            <div class="historia-box">
+              <canvas id="historia" width="1080" height="1920" aria-label="Imagen para historias"></canvas>
+              <a id="btn-historia" class="btn sec chico" download="carta-historia.png" data-i18n="r.historia">⬇ Imagen para historias</a>
+            </div>
+          </div>
+          <p class="nota" data-i18n="r.nota">⚠️ Quien tenga el link puede ver la carta. Si cambias algo, crea un link nuevo.</p>
+          <button type="button" class="btn sec chico" id="btn-otra" data-i18n="r.otra">✏️ Editar o crear otra</button>
+        </section>
+
+        <div class="nav" id="nav">
+          <button type="button" class="btn sec" id="btn-atras" data-i18n="b.atras">← Atrás</button>
+          <button type="button" class="btn sec solo-movil" id="btn-vista" data-i18n="b.vista">👀 Vista previa</button>
+          <button type="button" class="btn pri" id="btn-sig" data-i18n="b.sig">Siguiente →</button>
         </div>
       </form>
 
       <aside class="preview" aria-label="Vista previa">
         <div class="telefono">
           <div class="notch"></div>
-          <iframe id="frame" title="Vista previa de la carta" loading="lazy"></iframe>
+          <iframe id="frame" title="Vista previa de la carta"></iframe>
         </div>
-        <button type="button" id="btn-recargar" class="btn sec chico" data-i18n="b.recargar">↻ Actualizar vista previa</button>
+        <button type="button" id="btn-recargar" class="btn sec chico" data-i18n="b.recargar">↻ Ver desde el inicio</button>
       </aside>
     </div>
+
+    <section class="como">
+      <h2 data-i18n="c.h">Cómo funciona</h2>
+      <div class="como-grid">
+        <div><span>💌</span><b data-i18n="c1.h">Un sobre de verdad</b><p data-i18n="c1.p">Llega volando, tiene su nombre y tu inicial en el sello. Al tocarlo se rompe y sale la carta.</p></div>
+        <div><span>✨</span><b data-i18n="c2.h">Una experiencia 3D</b><p data-i18n="c2.p">Mini juegos, recuerdos que aparecen en cartas flotantes y un final con su nombre en estrellas.</p></div>
+        <div><span>🔒</span><b data-i18n="c3.h">Privado y gratis</b><p data-i18n="c3.p">No hay cuentas ni base de datos: el mensaje va dentro del link que tú compartes.</p></div>
+      </div>
+    </section>
   </main>
 
-  <!-- RESULTADO -->
-  <dialog id="dlg-listo" class="dlg">
-    <div class="dlg-in">
-      <button type="button" class="dlg-x" data-cerrar aria-label="Cerrar">×</button>
-      <h2 data-i18n="r.h">¡Tu carta está lista! 🎉</h2>
-      <p data-i18n="r.p">Envía este link a quien quieras. La carta se guarda dentro del link: no la guardamos en ningún servidor.</p>
-      <div class="link-box">
-        <input id="link" readonly>
-        <button type="button" id="btn-copiar" class="btn pri chico" data-i18n="r.copiar">Copiar</button>
-      </div>
-      <div class="compartir">
-        <a id="btn-wa" class="btn wa" target="_blank" rel="noopener">WhatsApp</a>
-        <button type="button" id="btn-share" class="btn sec" data-i18n="r.share" hidden>Compartir…</button>
-        <a id="btn-abrir" class="btn sec" target="_blank" rel="noopener" data-i18n="r.abrir">Abrir carta ↗</a>
-      </div>
-      <div class="qr">
-        <div id="qr"></div>
-        <a id="btn-qr" class="btn sec chico" download="carta-qr.png" data-i18n="r.qr">Descargar QR</a>
-      </div>
-      <p class="nota" data-i18n="r.nota">⚠️ Cualquier persona que tenga el link puede ver la carta. Si cambias algo, crea un link nuevo.</p>
-    </div>
-  </dialog>
-
-  <!-- VISTA PREVIA EN CELULAR -->
-  <dialog id="dlg-vista" class="dlg vista-movil">
+  <dialog id="dlg-vista" class="dlg-vista">
     <button type="button" class="dlg-x" data-cerrar aria-label="Cerrar">×</button>
     <iframe id="frame-movil" title="Vista previa de la carta"></iframe>
   </dialog>

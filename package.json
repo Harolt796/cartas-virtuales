@@ -1,0 +1,15 @@
+{
+  "name": "cartas-virtuales",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Cartas virtuales 3D · Akinori796",
+  "scripts": {
+    "build": "esbuild src/ver/main.js --bundle --minify --format=esm --target=es2020 --outfile=public/ver/app.js",
+    "dev": "esbuild src/ver/main.js --bundle --format=esm --target=es2020 --outfile=public/ver/app.js --watch",
+    "serve": "python3 -m http.server 8000 -d public"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "three": "0.187.0"
+  }
+}

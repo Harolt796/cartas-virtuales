@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#07040f">
+  <title>💌 Una carta para ti</title>
+  <meta name="description" content="Alguien te envió una carta virtual en 3D. Ábrela para descubrir su mensaje.">
+  <meta property="og:title" content="💌 Alguien te envió una carta">
+  <meta property="og:description" content="Ábrela para descubrir su mensaje. Una sorpresa en 3D hecha para ti.">
+  <meta property="og:image" content="https://cartas.akinori796.com.br/assets/og.jpg">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="../assets/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="ver.css">
+</head>
+<body>
+  <div id="escena" aria-hidden="true"></div>
+  <div id="ui"></div>
+
+  <div id="carga">
+    <div class="sobrecito" aria-hidden="true">💌</div>
+    <p>Cargando la magia…</p>
+    <div class="barra"><i></i></div>
+  </div>
+
+  <button id="btn-musica" class="btn-musica" type="button" aria-pressed="true" hidden>🔊</button>
+
+  <script src="../js/carta.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
