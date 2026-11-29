@@ -64,6 +64,7 @@ export class Motor {
     this._muestras = []; this._bajado = false;
     this._ultimo = performance.now();
     this.renderer.setAnimationLoop(() => this.bucle());
+    window.__motor = this;
   }
 
   usarEscena(escena, camara) {
