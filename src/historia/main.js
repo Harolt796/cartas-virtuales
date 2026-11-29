@@ -11,6 +11,7 @@ import { personaje, caminar, girar, saltar, aparecer } from './personajes.js';
 import * as P from './props.js';
 
 const prueba = new URLSearchParams(location.search).has('prueba');
+const lento = new URLSearchParams(location.search).has('lento');
 const sinMusica = new URLSearchParams(location.search).has('vista');
 
 // ---------- descifrado ----------
@@ -268,7 +269,61 @@ async function historia(motor, ui, carta, datos) {
     ui.marcarPunto(i);
   }
   const pista = t => ui.pista(t);
-  const tocar = (objs, f) => tocarTodos(motor, objs, f, { prueba });
+  // ---- lo que se puede tocar: un aro que late y una manito 👇 que SIEMPRE se ven (encima de todo) ----
+  const texAro = P.canvasTex(128, 128, (g) => { g.strokeStyle = '#ffffff'; g.lineWidth = 10; g.shadowColor = '#ffd36b'; g.shadowBlur = 14; g.beginPath(); g.arc(64, 64, 46, 0, Math.PI * 2); g.stroke(); });
+  const marcas = new Map();
+  function marcar(obj) {
+    if (marcas.has(obj)) return;
+    const caja = new THREE.Box3().setFromObject(obj);
+    const arriba = new THREE.Vector3((caja.min.x + caja.max.x) / 2, caja.max.y, (caja.min.z + caja.max.z) / 2);
+    const local = obj.worldToLocal(arriba.clone());
+    const m = new THREE.Group();
+    const aro = new THREE.Sprite(new THREE.SpriteMaterial({ map: texAro, color: '#ffd36b', transparent: true, depthTest: false, depthWrite: false }));
+    const mano = spriteEmoji('👇', 1); mano.material.depthTest = false;
+    aro.renderOrder = 998; mano.renderOrder = 999;
+    m.add(aro, mano); escena.add(m);
+    const tam = vertical() ? .62 : .5;
+    const quitar = ctx.agregar((dt, t) => {
+      const w = obj.localToWorld(local.clone());
+      const k = (Math.sin(t * 5) + 1) / 2;
+      m.position.copy(w);
+      aro.position.y = .05; aro.scale.setScalar(tam * (1 + k * .35)); aro.material.opacity = .95 - k * .5;
+      mano.position.y = .3 + tam * .5 + k * .18; mano.scale.setScalar(tam * .9);
+    });
+    marcas.set(obj, { m, quitar, local });
+  }
+  function desmarcar(obj) { const x = marcas.get(obj); if (!x) return; x.quitar(); escena.remove(x.m); marcas.delete(obj); }
+  // espera que toquen uno de los objetos: vale tocar el objeto o cerca de su marca (dedo en celular)
+  function elegir(objs) {
+    objs.forEach(marcar);
+    if (prueba) return esperar(lento ? 1600 : 150).then(() => { objs.forEach(desmarcar); return objs[0]; });
+    return new Promise(resolve => {
+      motor.alTocar = (ray, e) => {
+        let elegido = null;
+        const zonas = [];
+        objs.forEach(o => o.traverse(c => { if (c.isMesh) zonas.push(c); }));
+        const hits = ray.intersectObjects(zonas, false);
+        for (const h of hits) { let o = h.object; while (o && !objs.includes(o)) o = o.parent; if (o) { elegido = o; break; } }
+        if (!elegido && e) {
+          const W = innerWidth, Hh = innerHeight, lim = Math.min(W, Hh) * .14 + 28;
+          let mejor = lim;
+          objs.forEach(o => {
+            const x = marcas.get(o); if (!x) return;
+            const p = x.m.position.clone().project(cam);
+            const sx = (p.x + 1) / 2 * W, sy = (1 - p.y) / 2 * Hh;
+            // la marca está arriba del objeto: también vale tocar entre la marca y el objeto
+            const d = Math.min(Math.hypot(sx - e.clientX, sy - e.clientY), Math.hypot(sx - e.clientX, sy + lim * .6 - e.clientY));
+            if (d < mejor) { mejor = d; elegido = o; }
+          });
+        }
+        if (elegido) { motor.alTocar = null; objs.forEach(desmarcar); resolve(elegido); }
+      };
+    });
+  }
+  async function tocar(objs, f) {
+    const pend = [...objs]; let i = 0;
+    while (pend.length) { const o = await elegir(pend); desmarcar(o); pend.forEach(desmarcar); pend.splice(pend.indexOf(o), 1); await f(o, i++); }
+  }
   const tocable = (obj, r = .5, y = 0) => { const z = ctx.zona(r); z.position.y = y; obj.add(z); return obj; };
   const burbujaEn = (p, e, dur) => p.userData.decir(e, dur);
 
@@ -287,7 +342,7 @@ async function historia(motor, ui, carta, datos) {
     pista('⏰ Toca el despertador');
     const pasos = [['💤', -1.4, -.2], ['💼', 1.2, .25], ['💤', -1.4, -.2], ['💼', 1.2, .25]];
     for (let i = 0; i < 3; i++) {
-      if (!prueba) await new Promise(r => { const espera = () => { motor.alTocar = ray => { const h = ray.intersectObject(reloj, true); if (h.length) { motor.alTocar = null; r(); } }; }; espera(); });
+      await elegir([reloj]);
       pista(null);
       sonar.campana();
       anim(.5, k => { reloj.rotation.z = Math.sin(k * Math.PI * 8) * .2; reloj.userData.agujas[0].rotation.z = -k * Math.PI * 2 * (i + 1); });
@@ -311,8 +366,8 @@ async function historia(motor, ui, carta, datos) {
     await caminar(H, .6, .5, 1.6); await girar(H, .9); await caminar(T, 1.4, .9, 1.2); await girar(T, -1.2);
     burbujaEn(T, '👋', 1.6); H.userData.saludo = 1.2;
     // maquetas de casas para enseñar
-    const casas = [[-.6, .4, '#ffd9a8', '#d6455d'], [0, .9, '#c8e6ff', '#3a6ad6'], [.6, 1.4, '#d8f0c8', '#3a8a3a']].map(([x, z, c, t]) => { const k = P.casita(c, t); k.position.set(x - .9, .23, z - .2); k.scale.setScalar(.001); d.add(k); tocable(k, .45, .3); return k; });
-    for (const k of casas) { sonar.pop(); await anim(.4, kk => k.scale.setScalar(Math.max(.001, kk)), ease.outBack); }
+    const casas = [[-1.4, 1.9, '#ffd9a8', '#d6455d'], [0, 2.1, '#c8e6ff', '#3a6ad6'], [1.4, 1.9, '#d8f0c8', '#3a8a3a']].map(([x, z, c, t]) => { const k = P.casita(c, t); k.position.set(x, .23, z); k.scale.setScalar(.001); d.add(k); tocable(k, .45, .3); return k; });
+    for (const k of casas) { sonar.pop(); await anim(.4, kk => k.scale.setScalar(Math.max(.001, kk * 1.3)), ease.outBack); }
     pista('🏠 Toca las casitas: enséñale con práctica, no solo con teoría');
     await tocar(casas, async (k, i) => {
       sonar.acierto(); await anim(.4, kk => { k.position.y = .23 + Math.sin(kk * Math.PI) * .5; k.rotation.y = kk * Math.PI * 2; });
@@ -342,7 +397,7 @@ async function historia(motor, ui, carta, datos) {
     const b = P.bus(); b.rotation.y = Math.PI / 2; b.position.set(-7, .23, 1.9); b.scale.setScalar(.8); d.add(b);
     sonar.whoosh();
     await anim(2, k => { b.position.x = -7 + k * 6.6; }, ease.out);
-    const tarjeta = P.tarjetaBus(); tarjeta.position.set(-.6, 1.05, .5); tarjeta.rotation.x = -.3; d.add(tarjeta); tocable(tarjeta, .4);
+    const tarjeta = P.tarjetaBus(); tarjeta.position.set(-.3, 2.3, 1.4); tarjeta.rotation.x = -.2; tarjeta.scale.setScalar(1.5); d.add(tarjeta); tocable(tarjeta, .4);
     pista('💳 Toca la tarjeta para prestársela');
     await tocar([tarjeta], async () => {
       sonar.moneda ? sonar.moneda() : sonar.pop();
@@ -362,7 +417,9 @@ async function historia(motor, ui, carta, datos) {
     const cart = P.carrito(); cart.position.set(-.5, .23, .9); d.add(cart);
     await Promise.all([entra(H, d, -1.4, .9, .6), entra(T, d, .5, .4, -.8)]);
     const productos = [];
-    for (let i = 0; i < 5; i++) { const pr = new THREE.Mesh(i % 2 ? new THREE.CylinderGeometry(.12, .12, .3, 14) : new THREE.BoxGeometry(.24, .32, .18), P.M(cols[i])); const g = new THREE.Group(); g.add(pr); g.position.set(-1.1 + i * .45, 1.15 + (i % 2) * .42, -1.25); d.add(g); tocable(g, .35); productos.push(g); }
+    const oferta = new THREE.Mesh(new THREE.BoxGeometry(3.6, .5, .6), P.M('#ffd23a')); oferta.position.set(0, .48, 2.0); d.add(oferta);
+    const cartelO = P.cartel('OFERTAS', { w: 1.2, h: .3, fondo: '#d62f2f', color: '#fff' }); cartelO.position.set(0, .5, 2.31); d.add(cartelO);
+    for (let i = 0; i < 5; i++) { const pr = new THREE.Mesh(i % 2 ? new THREE.CylinderGeometry(.14, .14, .36, 16) : new THREE.BoxGeometry(.3, .38, .22), P.M(cols[i])); pr.position.y = .2; const g = new THREE.Group(); g.add(pr); g.position.set(-1.5 + i * .75, .73, 2.0); d.add(g); tocable(g, .35, .2); productos.push(g); }
     pista('🛒 Toca productos para llenar el carrito');
     await tocar(productos, async (g, i) => {
       sonar.pop();
@@ -380,12 +437,10 @@ async function historia(motor, ui, carta, datos) {
     [[-1.8, 2.2, -1.6], [1.8, 2.3, -1.6], [0, 2.6, -2]].forEach(([x, y, z]) => { const l = P.linternaRoja(); l.position.set(x, y, z); d.add(l); const h = ctx.halo('#ff6a3a', 1.6, .35); h.position.copy(l.position); d.add(h); });
     const biombo = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 1.8), new THREE.MeshStandardMaterial({ map: P.canvasTex(512, 256, (g, W, Hh) => { g.fillStyle = '#f6eee0'; g.fillRect(0, 0, W, Hh); g.strokeStyle = '#3a2a20'; g.lineWidth = 6; for (let x = 0; x <= W; x += 128) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, Hh); g.stroke(); } g.fillStyle = '#e04a4a'; g.beginPath(); g.arc(380, 90, 50, 0, 7); g.fill(); g.strokeStyle = '#4a3a30'; g.lineWidth = 4; g.beginPath(); g.moveTo(40, 220); g.quadraticCurveTo(150, 120, 260, 220); g.stroke(); }), side: THREE.DoubleSide }));
     biombo.position.set(0, 1.15, -2.2); d.add(biombo);
-    await Promise.all([entra(H, d, -.75, .55, Math.PI * .85), entra(T, d, .75, .55, -Math.PI * .85)]);
+    await Promise.all([entra(H, d, -.6, -1.25, 0), entra(T, d, .6, -1.25, 0)]);
     H.userData.sentado = .5; T.userData.sentado = .5; H.position.y = T.position.y = .23;
-    H.rotation.y = Math.PI - .4; T.rotation.y = Math.PI + .4;
-    // los personajes miran a la mesa (de espaldas parcial): mejor de frente a la cámara
-    H.rotation.y = .5; T.rotation.y = -.5;
-    const pal = P.palillos(); pal.position.set(.45, 1.35, .3); pal.rotation.set(.6, -.4, .3); d.add(pal);
+    H.rotation.y = .15; T.rotation.y = -.15;
+    const pal = P.palillos(); pal.position.set(.6, 1.15, -.75); pal.rotation.set(.6, -.4, .3); d.add(pal);
     const sushi = mesaJ.userData.sushis[3]; tocable(sushi, .3);
     pista('🥢 Toca el sushi para que Thais lo intente con los palillos');
     for (let intento = 0; intento < 3; intento++) {
@@ -413,18 +468,18 @@ async function historia(motor, ui, carta, datos) {
   CAP[5] = async (d) => {
     const casa = P.casaFamilia(); casa.position.set(-.4, .23, -1.3); casa.scale.setScalar(.95); d.add(casa);
     const pasto = P.piso(2.95, P.canvasTex(128, 128, (g) => { g.fillStyle = '#8acb6a'; g.fillRect(0, 0, 128, 128); for (let i = 0; i < 400; i++) { g.fillStyle = `rgba(40,100,30,${rand(.1, .3)})`; g.fillRect(rand(0, 128), rand(0, 128), 1, 3); } })); d.add(pasto);
-    const auto = P.spin(); auto.position.set(1.6, .23, .5); auto.scale.setScalar(.62); auto.rotation.y = -.3; d.add(auto);
-    await Promise.all([entra(papa, d, -1.2, .1, .3), entra(mama, d, -.5, .1, .1)]);
-    await Promise.all([entra(H, d, .1, 1.2, -.3), entra(T, d, .8, 1.3, -.5)]);
+    const auto = P.spin(); auto.position.set(1.9, .23, -.6); auto.scale.setScalar(.62); auto.rotation.y = -.5; d.add(auto);
+    await Promise.all([entra(papa, d, -1.5, .4, .3), entra(mama, d, -.7, .5, .15)]);
+    await Promise.all([entra(H, d, .4, 1.2, -.3), entra(T, d, 1.1, 1.3, -.5)]);
     pista('👋 Toca a los papás para que saluden a Thais');
     await tocar([papa, mama], async (p) => { p.userData.saludo = 1.6; burbujaEn(p, '😊', 1.5); T.userData.saludo = 1.4; burbujaEn(T, '👋', 1.3); await saltar(p, .25); });
     tocable(auto, .9, .8);
     pista('🚗 Toca el Spin para llevar a Thais a su casa');
     await tocar([auto], async () => {
       auto.userData.luzF.intensity = 30; sonar.campana();
-      await Promise.all([caminar(H, 1.1, .7, 1.6), caminar(T, 2.1, .9, 1.4)]);
+      await Promise.all([caminar(H, 1.3, -.1, 1.6), caminar(T, 2.3, .1, 1.4)]);
       H.visible = false; T.visible = false;
-      await anim(1.6, k => { auto.position.x = 1.6 + k * 3; auto.position.z = .5 + k * 1.4; }, ease.in);
+      await anim(1.6, k => { auto.position.x = 1.9 + k * 3; auto.position.z = -.6 + k * 1.6; }, ease.in);
     });
     pista(null);
     await leer(5);
@@ -515,7 +570,7 @@ async function historia(motor, ui, carta, datos) {
     burbujaEn(H, '😱', 1.6);
     await caminar(H, -.4, 1.4, 1.6); H.visible = false;
     await anim(1.6, k => { uber.position.x = -.4 + k * 4.5; }, ease.in);
-    const cel = P.celular('0%'); cel.position.set(.9, 1.3, .7); cel.scale.setScalar(.9); d.add(cel); tocable(cel, .5);
+    const cel = P.celular('0%'); cel.position.set(0, 1.7, 1.6); cel.scale.setScalar(1.1); d.add(cel); tocable(cel, .5);
     burbujaEn(T, '🪫', 2.5);
     const hora = P.cartel('23:40', { w: .9, h: .35, fondo: '#111', color: '#7cff6b', fuente: '700 120px monospace' }); hora.position.set(-1.1, 2, -.4); d.add(hora);
     pista('📱 Toca el celular… y espera su mensaje');
@@ -533,14 +588,15 @@ async function historia(motor, ui, carta, datos) {
   CAP[10] = async (d) => {
     d.add(P.piso(2.95, P.texBaldosa('#d8d4cc', '#c8c4bc', 6)));
     const term = P.terminal(); term.position.set(0, .23, -1); term.scale.setScalar(.85); d.add(term);
-    await Promise.all([entra(H, d, -.5, 1, 0), entra(T, d, .3, 1.1, 0)]);
-    await entra(guardia, d, -1.1, -.2, .3);
-    const doc = spriteEmoji('📄❓', .6); doc.position.set(.3, 2.5, 1.1); d.add(doc); burbujaEn(T, '😅', 1.6);
+    await Promise.all([entra(H, d, -1.9, 1.2, .3), entra(T, d, -1.2, 1.5, .2)]);
+    await entra(guardia, d, 2.3, .4, -.5);
+    const doc = spriteEmoji('📄❓', .6); doc.position.set(-1.2, 2.9, 1.5); d.add(doc); burbujaEn(T, '😅', 1.6);
     const puertas = term.userData.puertas; puertas.forEach(p => tocable(p, .5, .6));
     pista('🚪 ¿Por cuál puerta entramos? Toca una');
     let correcta = false;
     while (!correcta) {
-      const p = prueba ? puertas[Math.min(2, (correcta ? 2 : puertas.findIndex(x => !x.userData.probada)))] : await new Promise(r => { motor.alTocar = ray => { for (const pp of puertas) if (ray.intersectObject(pp, true).length) { motor.alTocar = null; r(pp); return; } }; });
+      const libres = puertas.filter(x => !x.userData.probada);
+      const p = prueba ? libres[0] : await elegir(libres);
       p.userData.probada = true;
       const i = puertas.indexOf(p);
       const destino = p.getWorldPosition(new THREE.Vector3()); const local = d.worldToLocal(destino.clone());
@@ -566,7 +622,8 @@ async function historia(motor, ui, carta, datos) {
     [[cH, -.35], [cT, .35]].forEach(([c, x]) => { c.scale.setScalar(.9); c.position.set(x, .25, -.2); c.rotation.y = Math.PI; auto.add(c); });
     cT.userData.cantar = 1;
     const notas = [];
-    for (let i = 0; i < 5; i++) { const n = P.notaMusical(['#ffd36b', '#ff7aa2', '#7ce0ff', '#b48cff', '#7cff6b'][i]); n.position.set(rand(-1.8, 1.8), rand(1.4, 2.6), rand(-1.5, 1.5)); n.scale.setScalar(1.6); d.add(n); tocable(n, .35, .2); notas.push(n); }
+    const ARCO = [[-1.9, 2.1, 1.1], [-1, 2.6, 1.5], [0, 2.85, 1.7], [1, 2.6, 1.5], [1.9, 2.1, 1.1]];
+    for (let i = 0; i < 5; i++) { const n = P.notaMusical(['#ffd36b', '#ff7aa2', '#7ce0ff', '#b48cff', '#7cff6b'][i]); n.position.set(...ARCO[i]); n.scale.setScalar(1.6); d.add(n); tocable(n, .35, .2); notas.push(n); }
     const tickN = ctx.agregar((dt, t) => { notas.forEach((n, i) => { n.position.y += Math.sin(t * 2 + i) * .003; n.rotation.y = Math.sin(t + i) * .5; }); ruta.material.map.offset.y -= dt * .6; });
     pista('🎵 Toca las notas para cantar juntos');
     await tocar(notas, async (n, i) => {
@@ -598,7 +655,7 @@ async function historia(motor, ui, carta, datos) {
     await volar(ctx, vistaMapa(), new THREE.Vector3(0, 0, .5), 1.4);
     pin.userData.brilla = true;
     pista(`📍 Toca «${lugar.n}» en el mapa`);
-    if (!prueba) await new Promise(r => { motor.alTocar = ray => { if (ray.intersectObject(pin, true).length) { motor.alTocar = null; r(); } }; });
+    await elegir([pin]);
     pista(null);
     await manejarA(li);
     let prev = null;
