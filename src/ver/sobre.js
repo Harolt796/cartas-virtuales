@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { anim, tween, ease, esperar, rand, texturaBrillo, texturaNebulosa, partirTexto } from './util.js';
 import { crearEstrellas, Fuegos } from './particulas.js';
+import { sonar } from './sonido.js';
 
 const W = 6, H = 4;
 
@@ -48,7 +49,8 @@ export async function abrirSobre(motor, ui, carta) {
   };
   cam.position.set(0, 0, encuadre());
   motor.usarEscena(escena, cam);
-  motor.brillo(.55, .5, .82);
+  motor.brillo(.28, .45, .85);
+  motor.renderer.toneMappingExposure = .95;
 
   // ---------- ambiente ----------
   const estrellas = crearEstrellas(Math.round(2500 * motor.q.mult), 180);
@@ -215,6 +217,7 @@ export async function abrirSobre(motor, ui, carta) {
   motor.alTocar = null;
   ui.pista(null);
   const musicaLista = carta._alAbrir && carta._alAbrir();
+  sonar.romper();
 
   // 3) el sello salta y se rompe
   await anim(.25, k => sello.scale.setScalar(1 + k * .25), ease.out);
@@ -232,6 +235,7 @@ export async function abrirSobre(motor, ui, carta) {
   await anim(.7, k => { flotar = 1 - k; sobre.rotation.set(sobre.rotation.x * (1 - k), sobre.rotation.y * (1 - k), sobre.rotation.z * (1 - k)); });
 
   // 4) se abre la solapa
+  sonar.whoosh();
   await anim(1.1, k => {
     bisagra.rotation.x = k * Math.PI * .96;
     if (k > .5) bisagra.position.z = -0.01; // queda detrás de la carta
@@ -256,6 +260,7 @@ export async function abrirSobre(motor, ui, carta) {
   fuegos.explotar(new THREE.Vector3(0, 0, zFinal - 1), tema.b, 300, 5);
 
   // 7) destello y listo
+  sonar.campana();
   const fin = ui.destello('#fff6e8', 700);
   await esperar(650);
   quitar();

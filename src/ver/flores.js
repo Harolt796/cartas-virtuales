@@ -11,7 +11,8 @@ export async function flores(motor, ui, carta, opciones) {
   escena.fog = new THREE.Fog('#1a0f3a', 40, 140);
   const cam = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.1, 1200);
   motor.usarEscena(escena, cam);
-  motor.brillo(.7, .5, .55);
+  motor.brillo(.38, .45, .62);
+  motor.renderer.toneMappingExposure = .95;
 
   // ---------- cielo ----------
   const cielo = new THREE.Mesh(new THREE.SphereGeometry(600, 32, 16), new THREE.ShaderMaterial({

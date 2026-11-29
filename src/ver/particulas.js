@@ -39,7 +39,7 @@ const fragment = /* glsl */`
   varying float vBrillo;
   void main() {
     vec4 t = texture2D(uMapa, gl_PointCoord);
-    gl_FragColor = vec4(vColor * (0.8 + vBrillo * 0.5), t.a * uOpacidad);
+    gl_FragColor = vec4(vColor * (0.45 + vBrillo * 0.3), t.a * uOpacidad * 0.8);
   }
 `;
 
@@ -110,7 +110,7 @@ export class Fuegos {
     geo.setAttribute('position', new THREE.BufferAttribute(this.pos, 3));
     geo.setAttribute('color', new THREE.BufferAttribute(this.col, 3));
     if (!mapa) mapa = texturaBrillo();
-    this.mat = new THREE.PointsMaterial({ size: 0.45, map: mapa, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
+    this.mat = new THREE.PointsMaterial({ size: 0.38, opacity: .85, map: mapa, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
     this.obj = new THREE.Points(geo, this.mat);
     this.obj.frustumCulled = false;
     this.geo = geo;

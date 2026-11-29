@@ -2,8 +2,15 @@
 import { Motor } from './motor.js';
 import { UI, Musica } from './ui.js';
 import { abrirSobre } from './sobre.js';
-import { universo } from './universo.js';
-import { flores } from './flores.js';
+
+// cada plantilla se descarga solo cuando se usa
+const PLANTILLAS = {
+  universo: () => import('./universo.js').then(m => m.universo),
+  flores: () => import('./flores.js').then(m => m.flores),
+  rosa: () => import('./plantillas/rosa.js').then(m => m.default),
+  pastel: () => import('./plantillas/pastel.js').then(m => m.default),
+  regalo: () => import('./plantillas/regalo.js').then(m => m.default)
+};
 
 function hayWebGL() {
   try {
@@ -17,7 +24,12 @@ async function iniciar() {
   const datos = await Carta.decodificar(location.hash);
   const esEjemplo = !datos;
   const idiomaNav = (navigator.language || '').toLowerCase().startsWith('pt') ? 'pt' : 'es';
-  const carta = Carta.completar(datos || { p: 'universo', c: 'amor', l: idiomaNav });
+  const params = new URLSearchParams(location.search);
+  const demo = params.get('demo');
+  const pDemo = PLANTILLAS[demo] ? demo : 'universo';
+  const carta = Carta.completar(datos || { p: pDemo, l: idiomaNav, para: idiomaNav === 'pt' ? 'Você' : '' });
+  if (!PLANTILLAS[carta.p]) carta.p = 'universo';
+  const cargarPlantilla = PLANTILLAS[carta.p]();
   const ui = new UI(carta.l);
   document.documentElement.lang = carta.l === 'pt' ? 'pt-BR' : 'es';
   document.title = carta.para ? `💌 ${ui.T('Para')} ${carta.para}` : `💌 ${ui.T('Una carta para ti')}`;
@@ -29,11 +41,12 @@ async function iniciar() {
   const vistaPrevia = new URLSearchParams(location.search).has('vista');
   const boton = document.getElementById('btn-musica');
   boton.setAttribute('aria-label', ui.T('Música'));
-  const musica = new Musica(carta.a !== 'no' && !vistaPrevia ? `../assets/musica-${carta.a}.mp3` : '', boton);
+  const fuente = carta.a === 'cajita' || carta.a === 'chip' ? carta.a : `../assets/musica-${carta.a}.mp3`;
+  const musica = new Musica(carta.a !== 'no' && !vistaPrevia ? fuente : '', boton);
 
-  if (esEjemplo) {
+  if (esEjemplo && !vistaPrevia) {
     const a = document.createElement('a');
-    a.className = 'ejemplo'; a.href = '../'; a.target = '_top';
+    a.className = 'ejemplo'; a.href = '../' + (demo ? '?p=' + carta.p : ''); a.target = '_top';
     a.textContent = `✨ ${ui.T('Esta es una carta de ejemplo')} · ${ui.T('Crea tu propia carta')}`;
     document.body.appendChild(a);
   }
@@ -51,8 +64,8 @@ async function iniciar() {
     repetir: () => location.reload(),
     prueba: new URLSearchParams(location.search).has('prueba')
   };
-  if (carta.p === 'flores') await flores(motor, ui, carta, opciones);
-  else await universo(motor, ui, carta, opciones);
+  const plantilla = await cargarPlantilla;
+  await plantilla(motor, ui, carta, opciones);
 }
 
 iniciar().catch(err => {

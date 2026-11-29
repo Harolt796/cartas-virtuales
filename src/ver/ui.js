@@ -1,5 +1,6 @@
 // Interfaz encima del 3D: textos, avisos, panel de recuerdos, final, música
 import { esperar } from './util.js';
+import { MusicaGenerada, silenciar, sonar } from './sonido.js';
 
 const PT = {
   'Toca el sello para abrir': 'Toque no selo para abrir',
@@ -53,9 +54,10 @@ export class UI {
   // ---------- aviso de abajo ----------
   pista(texto) {
     if (!this._pista) { this._pista = this.el('div', 'pista'); this.raiz.appendChild(this._pista); }
+    const turno = (this._turno = (this._turno || 0) + 1);
     if (!texto) { this._pista.classList.remove('ver'); return; }
     this._pista.textContent = texto;
-    requestAnimationFrame(() => this._pista.classList.add('ver'));
+    requestAnimationFrame(() => { if (turno === this._turno) this._pista.classList.add('ver'); });
   }
 
   // ---------- contador de arriba ----------
@@ -92,6 +94,7 @@ export class UI {
       const p = this.el('p', 'msg-p');
       const f = this.el('div', 'msg-f', firma || '');
       const b = this.el('button', 'btn-luz', boton || this.T('Continuar ✨'));
+      sonar.brillo();
       b.type = 'button';
       caja.append(et, h, p, f, b);
       capa.appendChild(caja);
@@ -110,7 +113,7 @@ export class UI {
         await this.escribir(p, texto, 22, () => saltar);
         b.classList.add('ver');
         b.focus({ preventScroll: true });
-        b.addEventListener('click', cerrar, { once: true });
+        b.addEventListener('click', () => { sonar.click(); cerrar(); }, { once: true });
       })();
     });
   }
@@ -124,9 +127,10 @@ export class UI {
   }
 
   // ---------- final ----------
-  final({ titulo, texto, firma, gif, crearUrl, alRepetir }) {
+  final({ titulo, texto, firma, gif, emoji, crearUrl, alRepetir }) {
     const capa = this.el('div', 'final');
     const caja = this.el('div', 'final-caja');
+    if (!gif && emoji) caja.appendChild(this.el('div', 'final-emoji', emoji));
     if (gif) {
       const fig = this.el('div', 'final-gif');
       const img = document.createElement('img');
@@ -149,6 +153,28 @@ export class UI {
     return capa;
   }
 
+  // ---------- botones de elección (devuelve el índice elegido) ----------
+  opciones(lista) {
+    return new Promise(resolve => {
+      const capa = this.el('div', 'opciones');
+      lista.forEach((txt, i) => {
+        const b = this.el('button', i ? 'btn-sec' : 'btn-luz', txt);
+        b.type = 'button';
+        b.addEventListener('click', e => { e.stopPropagation(); sonar.click(); capa.remove(); resolve(i); });
+        capa.appendChild(b);
+      });
+      this.raiz.appendChild(capa);
+      requestAnimationFrame(() => capa.classList.add('ver'));
+    });
+  }
+
+  // ---------- barra de progreso (para jalar, cargar, soplar) ----------
+  barra(v) {
+    if (!this._barra) { this._barra = this.el('div', 'barra-ui'); this._barra.appendChild(this.el('i')); this.raiz.appendChild(this._barra); }
+    if (v == null) { this._barra.remove(); this._barra = null; return; }
+    this._barra.firstChild.style.width = Math.round(v * 100) + '%';
+  }
+
   // ---------- destello de transición ----------
   async destello(color = '#fff', dur = 900) {
     const d = this.el('div', 'destello');
@@ -169,30 +195,36 @@ export class UI {
   }
 }
 
-// ---------- música con subida suave ----------
+// ---------- música: archivo con subida suave o música generada ----------
 export class Musica {
   constructor(src, boton) {
+    this.boton = boton;
+    this.activa = !!src;
+    this.generada = (src === 'cajita' || src === 'chip') ? new MusicaGenerada(src) : null;
     this.audio = new Audio();
     this.audio.loop = true;
     this.audio.preload = 'auto';
     this.audio.setAttribute('playsinline', '');
-    this.boton = boton;
-    this.activa = !!src;
-    if (src) { this.audio.src = src; boton.hidden = false; }
+    if (src && !this.generada) this.audio.src = src;
+    boton.hidden = false; // también silencia los efectos
     boton.addEventListener('click', e => {
       e.stopPropagation();
-      this.audio.muted = !this.audio.muted;
-      boton.textContent = this.audio.muted ? '🔇' : '🔊';
-      boton.setAttribute('aria-pressed', String(!this.audio.muted));
-      if (!this.audio.muted && this.audio.paused) this.iniciar();
+      this.mudo = !this.mudo;
+      this.audio.muted = this.mudo;
+      silenciar(this.mudo);
+      boton.textContent = this.mudo ? '🔇' : '🔊';
+      boton.setAttribute('aria-pressed', String(!this.mudo));
+      if (!this.mudo && !this._sonando) this.iniciar();
     });
     document.addEventListener('visibilitychange', () => {
       if (!this.activa || !this._sonando) return;
+      if (this.generada) { document.hidden ? this.generada.pausar() : this.generada.reanudar(); return; }
       if (document.hidden) this.audio.pause(); else this.audio.play().catch(() => {});
     });
   }
   iniciar() {
     if (!this.activa) return;
+    if (this.generada) { this.generada.iniciar(); this._sonando = true; return; }
     this.audio.volume = 0;
     const p = this.audio.play();
     if (p) p.then(() => {

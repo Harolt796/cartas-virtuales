@@ -116,3 +116,10 @@ html, body { margin: 0; height: 100%; background: #07040f; overflow: hidden; col
 @media (prefers-reduced-motion: reduce) {
   .pista, .sobrecito { animation: none; }
 }
+
+/* ---------- v2.1 ---------- */
+.final-emoji { font-size: 3rem; line-height: 1; margin-bottom: 6px; filter: drop-shadow(0 0 18px rgba(255, 211, 107, .5)); animation: latido 1.6s ease-in-out infinite; }
+.opciones { position: fixed; left: 50%; bottom: max(80px, calc(env(safe-area-inset-bottom) + 70px)); transform: translate(-50%, 20px); display: flex; flex-direction: column; gap: 10px; width: min(340px, 90vw); opacity: 0; transition: .5s; }
+.opciones.ver { opacity: 1; transform: translate(-50%, 0); }
+.barra-ui { position: fixed; left: 50%; top: max(110px, calc(env(safe-area-inset-top) + 100px)); transform: translateX(-50%); width: min(260px, 70vw); height: 10px; border-radius: 10px; background: rgba(255, 255, 255, .15); overflow: hidden; border: 1px solid rgba(255, 211, 107, .4); pointer-events: none; }
+.barra-ui i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--oro), var(--rosa)); transition: width .1s; box-shadow: 0 0 12px var(--rosa); }

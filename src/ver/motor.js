@@ -13,7 +13,7 @@ export class Motor {
     this.renderer.setPixelRatio(this.q.dpr);
     this.renderer.setSize(innerWidth, innerHeight);
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.05;
+    this.renderer.toneMappingExposure = .95;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     contenedor.appendChild(this.renderer.domElement);
     this.canvas = this.renderer.domElement;
@@ -27,7 +27,7 @@ export class Motor {
     this.composer = new EffectComposer(this.renderer);
     this.pasoRender = new RenderPass(this.escena, this.camara);
     this.composer.addPass(this.pasoRender);
-    this.bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.9, 0.55, 0.2);
+    this.bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.45, 0.45, 0.6);
     this.bloom.enabled = this.q.bloom;
     this.composer.addPass(this.bloom);
     this.composer.addPass(new OutputPass());

@@ -8,9 +8,15 @@
   'use strict';
 
   const LIMITES = { para: 40, de: 40, t: 40, o: 80, m: 400, ht: 60, hx: 240 };
-  const PLANTILLAS = { universo: 5, flores: 4 };
+  // plantilla → cuántos mensajes usa
+  const PLANTILLAS = { universo: 5, flores: 4, rosa: 5, pastel: 3, regalo: 3, globos: 5, linternas: 4, estrellas: 3, libro: 4, botella: 3, arbol: 4, arcade: 3 };
+  // música y ocasión por defecto de cada plantilla
+  const MUSICA_DEF = { universo: 'universo', flores: 'flores', rosa: 'cajita', pastel: 'cajita', regalo: 'cajita', globos: 'flores', linternas: 'universo', estrellas: 'universo', libro: 'cajita', botella: 'flores', arbol: 'flores', arcade: 'chip' };
+  const OCASION_DEF = { flores: 'amistad', pastel: 'cumple', globos: 'cumple', arcade: 'amistad' };
+  // colores que la persona puede elegir para su carta
+  const COLORES = ['#ff4d6d', '#ffcc00', '#ff7a00', '#00d1b2', '#3a86ff', '#a78bfa', '#f72585', '#7cff6b'];
   const OCASIONES = ['amor', 'amistad', 'cumple', 'aniversario', 'gracias', 'perdon'];
-  const MUSICAS = ['universo', 'flores', 'no'];
+  const MUSICAS = ['universo', 'flores', 'cajita', 'chip', 'no'];
 
   // Colores de cada ocasión (los usan las escenas 3D)
   const TEMAS = {
@@ -189,7 +195,7 @@
   function limpiar(d) {
     d = d && typeof d === 'object' ? d : {};
     const p = PLANTILLAS[d.p] ? d.p : 'universo';
-    const c = OCASIONES.includes(d.c) ? d.c : (p === 'flores' ? 'amistad' : 'amor');
+    const c = OCASIONES.includes(d.c) ? d.c : (OCASION_DEF[p] || 'amor');
     const h = Array.isArray(d.h) ? d.h.slice(0, 5).map(x => ({ t: txt(x && x.t, LIMITES.ht), x: txt(x && x.x, LIMITES.hx) })) : [];
     while (h.length && !h[h.length - 1].t && !h[h.length - 1].x) h.pop(); // link más corto
     return {
@@ -200,7 +206,9 @@
       t: txt(d.t, LIMITES.t),
       o: txt(d.o, LIMITES.o),
       m: txt(d.m, LIMITES.m),
-      a: MUSICAS.includes(d.a) ? d.a : p,
+      a: MUSICAS.includes(d.a) ? d.a : MUSICA_DEF[p],
+      k: /^[0-7]$/.test(String(d.k)) ? String(d.k) : '',
+      e: txt(d.e, 8),
       h
     };
   }
@@ -219,7 +227,7 @@
     ['t', 'm', 'o'].forEach(k => { if (d[k] === base[k]) d[k] = ''; });
     d.h = d.h.map((x, i) => ({ t: base.h[i] && x.t === base.h[i][0] ? '' : x.t, x: base.h[i] && x.x === base.h[i][1] ? '' : x.x }));
     while (d.h.length && !d.h[d.h.length - 1].t && !d.h[d.h.length - 1].x) d.h.pop();
-    if (d.a === d.p) delete d.a;
+    if (d.a === MUSICA_DEF[d.p]) delete d.a;
     return d;
   }
 
@@ -259,8 +267,11 @@
       const u = d.h[i] || {};
       h.push({ t: u.t || base.h[i][0], x: u.x || base.h[i][1] });
     }
-    return Object.assign({}, d, { t: d.t || base.t, o: d.o || base.o, m: d.m || base.m, h, tema: TEMAS[d.c] });
+    const tema = Object.assign({}, TEMAS[d.c]);
+    if (d.k !== '') tema.a = COLORES[Number(d.k)];
+    if (d.e) tema.emoji = d.e;
+    return Object.assign({}, d, { t: d.t || base.t, o: d.o || base.o, m: d.m || base.m, h, tema });
   }
 
-  window.Carta = { LIMITES, PLANTILLAS, OCASIONES, MUSICAS, TEMAS, textos, limpiar, completar, codificar, decodificar };
+  window.Carta = { LIMITES, PLANTILLAS, MUSICA_DEF, OCASION_DEF, COLORES, OCASIONES, MUSICAS, TEMAS, textos, limpiar, completar, codificar, decodificar };
 })();

@@ -13,7 +13,8 @@ export async function universo(motor, ui, carta, opciones) {
   escena.fog = new THREE.FogExp2('#04020b', 0.006);
   const cam = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 0.1, 1500);
   motor.usarEscena(escena, cam);
-  motor.brillo(.95, .55, .18);
+  motor.brillo(.5, .5, .3);
+  motor.renderer.toneMappingExposure = .95;
 
   escena.add(new THREE.AmbientLight('#ffffff', .5));
   const luz = new THREE.PointLight('#ffffff', 60, 60, 1.6);
