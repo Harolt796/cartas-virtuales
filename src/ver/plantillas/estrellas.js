@@ -147,5 +147,5 @@ export default async function estrellas(motor, ui, carta, opciones) {
   await anim(1.4, k => { fugaz.position.set(-30 + k * 60, 14 - k * 18, -10); ctx.fuegos.explotar(fugaz.position, '#ffffff', 6, .6); }, ease.inOut);
   escena.remove(fugaz);
   await volar(ctx, new THREE.Vector3(0, 2, 22), new THREE.Vector3(0, 2, 0), 1.6);
-  await finalNombre(ctx, ui, carta, opciones, { forma: 'estrella', centro: new THREE.Vector3(0, 2, 0), dist: 22, colores: ['#ffffff', '#cfe0ff', tema.b, tema.a] });
+  await finalNombre(ctx, ui, carta, opciones, { forma: 'estrella', centro: new THREE.Vector3(0, 2, 0), dist: 22, colores: [tema.a, '#cfe0ff', tema.b, '#ffe9a0', tema.a] });
 }

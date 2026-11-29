@@ -143,8 +143,11 @@ export async function finalNombre(ctx, ui, carta, opciones, {
   const figura = (FORMAS[forma] || FORMAS.corazon);
   const { escena, motor, cam } = ctx;
   const tema = carta.tema;
-  const n = Math.round(11000 * Math.max(.5, motor.q.mult));
-  const nube = new NubeParticulas(n, colores || [tema.a, tema.b, '#ffffff', tema.c, tema.a], { tam: 1, pixel: motor.escalaPixel });
+  // menos partículas y más transparentes: se ve la forma con detalle, sin que se queme en blanco
+  const n = Math.round(6500 * Math.max(.5, motor.q.mult));
+  const nube = new NubeParticulas(n, colores || [tema.a, tema.b, '#ffffff', tema.c, tema.a], { tam: .85, pixel: motor.escalaPixel });
+  nube.mat.uniforms.uOpacidad.value = .55;
+  motor.brillo(.28, .35, .82);
   nube.obj.position.copy(centro);
   nube.fijar(inicio || puntosEsfera(n, 30, false));
   escena.add(nube.obj);
