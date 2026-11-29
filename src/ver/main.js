@@ -9,7 +9,14 @@ const PLANTILLAS = {
   flores: () => import('./flores.js').then(m => m.flores),
   rosa: () => import('./plantillas/rosa.js').then(m => m.default),
   pastel: () => import('./plantillas/pastel.js').then(m => m.default),
-  regalo: () => import('./plantillas/regalo.js').then(m => m.default)
+  regalo: () => import('./plantillas/regalo.js').then(m => m.default),
+  globos: () => import('./plantillas/globos.js').then(m => m.default),
+  linternas: () => import('./plantillas/linternas.js').then(m => m.default),
+  estrellas: () => import('./plantillas/estrellas.js').then(m => m.default),
+  libro: () => import('./plantillas/libro.js').then(m => m.default),
+  botella: () => import('./plantillas/botella.js').then(m => m.default),
+  arbol: () => import('./plantillas/arbol.js').then(m => m.default),
+  arcade: () => import('./plantillas/arcade.js').then(m => m.default)
 };
 
 function hayWebGL() {

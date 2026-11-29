@@ -5,9 +5,21 @@ Reemplaza y mejora los proyectos **Regalo** y **Día del Amor y la Amistad**.
 
 ## La experiencia
 1. **Sobre 3D**: llega volando entre estrellas, con el nombre de quien la recibe y la inicial de quien la envía en un **sello de cera**. Al tocarlo, el sello se rompe, la solapa se abre y sale la carta.
-2. **Plantilla elegida**:
-   - **🌌 Universo Mágico**: viaje por una galaxia de partículas con 5 paradas. Cada una tiene un mini desafío (orbe, corazones, estrellas, constelación y cargar energía) y un recuerdo en una carta flotante. Final: miles de partículas forman un corazón y después **el nombre de la persona**, con fuegos artificiales.
-   - **🌻 Flores Amarillas**: jardín de girasoles 3D que crecen, luciérnagas y 4 planetas con mensajes. Final: un girasol gigante, lluvia de pétalos y el nombre en luciérnagas.
+2. **12 plantillas**, cada una con su propia interacción (en `src/ver/plantillas/`):
+   | Plantilla | Interacción |
+   |---|---|
+   | 🌌 Universo Mágico | 5 mini juegos en una galaxia |
+   | 🌻 Flores Amarillas | jardín de girasoles y planetas con mensajes |
+   | 🌹 Rosa Eterna | girar la cúpula y tocar pétalos; la rosa florece |
+   | 🎂 Pastel de Cumpleaños | encender velas, soplar al micrófono, reventar globos |
+   | 🎁 Caja de Regalo | jalar el lazo, la caja se abre y salen sorpresas |
+   | 🎈 Globos al Atardecer | reventar globos sobre una ciudad; forman un corazón |
+   | 🏮 Linternas Flotantes | soltar linternas en un lago; escriben el nombre |
+   | ✨ Constelaciones | dibujar con el dedo uniendo estrellas |
+   | 📖 Libro Pop-up | pasar páginas y las figuras de papel se levantan |
+   | 🍾 Botella en el Mar | destapar la botella y desenrollar el pergamino |
+   | 🌸 Árbol de Recuerdos | regar el árbol y tocar sus frutos |
+   | 🕹️ Arcade Retro | mini juego pixel art de 3 niveles |
 3. **Ocasiones con textos listos**: Amor, Amistad, Cumpleaños, Aniversario, Gracias y Perdón (en español y portugués).
 
 ## Cómo funciona por dentro
@@ -35,6 +47,9 @@ src/ver/                ← código del visor 3D (Three.js)
 ├── universo.js         ← plantilla Universo Mágico
 ├── flores.js           ← plantilla Flores Amarillas
 ├── particulas.js       ← partículas que cambian de forma, fuegos, estrellas
+├── kit.js              ← base común de las plantillas (escena, cámara, toques, final)
+├── sonido.js           ← efectos y músicas generadas (caja musical, 8-bit)
+├── plantillas/         ← una plantilla por archivo (se descargan solo al usarse)
 ├── ui.js               ← textos en pantalla, mensajes, final, música
 └── util.js             ← animaciones y formas
 ```

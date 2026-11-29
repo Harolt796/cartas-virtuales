@@ -136,7 +136,7 @@ export async function finalNombre(ctx, ui, carta, opciones, {
   escena.add(nube.obj);
   ctx.agregar((dt, t) => nube.tick(t));
   const vis = ctx.visible(dist);
-  const escCor = Math.min(7, vis.hw * .8) * alto;
+  const escCor = Math.min(7, vis.hw * .8, vis.hh * .7) * alto;
   sonar.whoosh();
   await nube.formar(puntosCorazon(n, escCor), 3.2);
   for (let b = 0; b < 2; b++) {
@@ -202,4 +202,24 @@ export function confeti(ctx, centro, colores, cant = 300, ancho = 14) {
     if (vida > 9) { q2(); ctx.escena.remove(im); geo.dispose(); }
   });
   sonar.pop();
+}
+
+// cielo con degradado (arriba, medio, horizonte) y un sol/luna opcional
+export function cielo(ctx, { arriba = '#05031a', medio = '#2a1460', horizonte = '#ff8a3d', sol = null, solDir = [0, .12, -1], solTam = .06 } = {}) {
+  const mat = new THREE.ShaderMaterial({
+    side: THREE.BackSide, depthWrite: false, fog: false,
+    uniforms: {
+      uA: { value: new THREE.Color(arriba) }, uM: { value: new THREE.Color(medio) }, uH: { value: new THREE.Color(horizonte) },
+      uS: { value: new THREE.Color(sol || '#ffffff') }, uSd: { value: new THREE.Vector3(...solDir).normalize() }, uSt: { value: sol ? solTam : 0 }
+    },
+    vertexShader: 'varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
+    fragmentShader: `uniform vec3 uA; uniform vec3 uM; uniform vec3 uH; uniform vec3 uS; uniform vec3 uSd; uniform float uSt; varying vec3 vP;
+      void main(){ float h = vP.y; vec3 c = mix(uM, uA, smoothstep(0.08, 0.65, h)); c = mix(uH, c, smoothstep(-0.04, 0.2, h));
+        float d = distance(vP, uSd); c += uS * (smoothstep(uSt, uSt*0.6, d) + 0.35*smoothstep(uSt*5.0, 0.0, d)) * step(0.0001, uSt);
+        gl_FragColor = vec4(c, 1.0); }`
+  });
+  const m = new THREE.Mesh(new THREE.SphereGeometry(900, 32, 16), mat);
+  ctx.escena.add(m);
+  ctx.escena.background = null;
+  return m;
 }
